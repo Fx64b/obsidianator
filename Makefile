@@ -1,4 +1,4 @@
-.PHONY: all web build clean dev-web dev-serve dev-export copy-vault-data release test test-go test-web
+.PHONY: all web build clean dev-web dev-serve dev-export copy-vault-data release showcase test test-go test-web
 
 BINARY    := obsidianator
 TEST_VAULT := data/test
@@ -14,6 +14,11 @@ web:
 # Build the Go binary (embeds ./static); strip debug info for smaller binary
 build:
 	go build $(LDFLAGS) -o $(BINARY) .
+
+# Rebuild the exported documentation vault showcase into ./site/docs
+showcase: all
+	rm -rf site/docs
+	./$(BINARY) export vault --output site/docs
 
 # Run all tests (Go + frontend)
 test: test-go test-web

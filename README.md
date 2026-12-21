@@ -176,6 +176,7 @@ make dev-export
 | `make all` | Build frontend then Go binary |
 | `make web` | Build Vite frontend into `./static` |
 | `make build` | Build Go binary (embeds `./static`) |
+| `make showcase` | Export `./vault` documentation showcase into `./site/docs` |
 | `make clean` | Remove binary, `./dist`, `./static/assets` |
 
 ---
@@ -220,5 +221,7 @@ make release
 | Vault parser | `internal/vault/` | Walk filesystem, parse frontmatter, resolve wikilinks, build folder tree |
 | Exporter | `internal/export/` | Write static files to disk, serve in-memory, SSE live reload |
 | Frontend | `web/src/` | React + Vite app, embedded into the binary at build time |
+| Docs vault | `vault/` | Obsidian documentation vault exported to `site/docs/` by CI |
+| Landing & showcase | `site/` | Static landing page (`index.html`) + live exported vault (`docs/`) for Vercel |
 
 The Go binary embeds the compiled frontend (`web/` → `./static`) via `//go:embed`. In `serve` mode nothing touches disk — vault data is served as JSON from memory and attachments are proxied directly from the vault directory.
