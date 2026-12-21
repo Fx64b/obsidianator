@@ -5,6 +5,7 @@ static/*
 !static/placeholder.txt
 vault-data.json
 !web/src/test/fixtures/vault-data.json
+!site/docs/vault-data.json
 .idea/
 node_modules/
 graphify-out/
