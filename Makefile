@@ -19,6 +19,7 @@ build:
 showcase: all
 	rm -rf site/docs
 	./$(BINARY) export vault --output site/docs
+	node scripts/inject-vercel-analytics.mjs site/docs
 
 # Run all tests (Go + frontend)
 test: test-go test-web
