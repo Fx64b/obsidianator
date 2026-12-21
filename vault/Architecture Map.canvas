@@ -1,0 +1,26 @@
+{
+	"nodes": [
+		{"id": "grp-cli", "type": "group", "x": -40, "y": -40, "width": 720, "height": 370, "label": "CLI Entrypoints", "color": "5"},
+		{"id": "grp-core", "type": "group", "x": -40, "y": 390, "width": 720, "height": 320, "label": "Core Engine & Security", "color": "4"},
+		{"id": "intro", "type": "text", "x": 0, "y": 0, "width": 300, "height": 170, "text": "# Obsidianator Map\n\nInteractive overview of the CLI, parser, and publishing modes. Click any note card to jump directly into the docs.", "color": "5"},
+		{"id": "n-welcome", "type": "file", "x": 360, "y": 0, "width": 280, "height": 120, "file": "Welcome.md"},
+		{"id": "n-serve", "type": "file", "x": 0, "y": 200, "width": 300, "height": 110, "file": "CLI Reference/serve Command.md"},
+		{"id": "n-export", "type": "file", "x": 360, "y": 200, "width": 280, "height": 110, "file": "CLI Reference/export Command.md"},
+		{"id": "n-arch", "type": "file", "x": 0, "y": 430, "width": 300, "height": 120, "file": "Architecture/System Architecture.md"},
+		{"id": "n-security", "type": "file", "x": 360, "y": 430, "width": 280, "height": 120, "file": "Guides/Security Model.md"},
+		{"id": "n-publish", "type": "file", "x": 0, "y": 575, "width": 300, "height": 110, "file": "Guides/Publishing and SEO.md"},
+		{"id": "n-crypto", "type": "file", "x": 360, "y": 575, "width": 280, "height": 110, "file": "Guides/Password Protection.md"},
+		{"id": "n-syntax", "type": "text", "x": 740, "y": 60, "width": 280, "height": 220, "text": "### Supported Formats\n\n- [[Obsidian Syntax Support]]\n- [[Graph and Search]]\n- [[Canvas Boards]]\n- [[Filtering and Scoping]]", "color": "3"},
+		{"id": "n-repo", "type": "link", "x": 740, "y": 330, "width": 280, "height": 95, "url": "https://github.com/Fx64b/obsidianator"}
+	],
+	"edges": [
+		{"id": "e1", "fromNode": "intro", "fromSide": "right", "toNode": "n-welcome", "toSide": "left", "toEnd": "arrow", "label": "start"},
+		{"id": "e2", "fromNode": "n-welcome", "fromSide": "bottom", "toNode": "n-export", "toSide": "top", "toEnd": "arrow", "label": "static build"},
+		{"id": "e3", "fromNode": "intro", "fromSide": "bottom", "toNode": "n-serve", "toSide": "top", "toEnd": "arrow", "label": "live preview"},
+		{"id": "e4", "fromNode": "n-serve", "fromSide": "bottom", "toNode": "n-arch", "toSide": "top", "toEnd": "arrow"},
+		{"id": "e5", "fromNode": "n-export", "fromSide": "bottom", "toNode": "n-security", "toSide": "top", "toEnd": "arrow"},
+		{"id": "e6", "fromNode": "n-arch", "fromSide": "bottom", "toNode": "n-publish", "toSide": "top", "toEnd": "arrow", "color": "4"},
+		{"id": "e7", "fromNode": "n-security", "fromSide": "bottom", "toNode": "n-crypto", "toSide": "top", "toEnd": "arrow", "color": "6"},
+		{"id": "e8", "fromNode": "n-welcome", "fromSide": "right", "toNode": "n-syntax", "toSide": "left", "toEnd": "arrow", "label": "features"}
+	]
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; blob:; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob:; font-src &#39;self&#39; data:; connect-src &#39;self&#39;; worker-src &#39;self&#39; blob:">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Filtering and Scoping — vault</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <script type="module" crossorigin src="./assets/index-CwxUWkwm.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/mermaid-DYCaRjof.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DB7iE7BN.css">
+      <meta name="description" content="Control exactly which notes, attachments, and canvases are exported or served using --include and --published-only." />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Filtering and Scoping" />
+    <meta property="og:description" content="Control exactly which notes, attachments, and canvases are exported or served using --include and --published-only." />
+    <meta property="og:site_name" content="vault" />
+    <meta property="article:published_time" content="2026-12-14T00:00:00Z" />
+    <meta property="article:modified_time" content="2026-12-21T16:37:18Z" />
+  </head>
+  <body>
+    <div id="root" data-note-id="cli-reference-filtering-and-scoping" data-routing="path"><article>
+<h1>Filtering and Scoping</h1>
+<p>Most Obsidian vaults mix private scratchpads with notes worth sharing. Obsidianator provides two composable filters that work identically in both <a href="cli-reference-serve-command.html">serve</a> and <a href="cli-reference-export-command.html">export</a> modes.</p>
+<h2>Path Filtering (<code>--include</code>)</h2>
+<p>Pass <code>--include</code> one or more times to restrict output to specific folders or files:</p>
+<pre><code class="language-bash">obsidianator export ./vault \
+  --include &quot;Public&quot; \
+  --include &quot;Projects/Obsidianator.md&quot; \
+  --include &quot;Reading List&quot;
+</code></pre>
+<p>Each pattern matches if it equals a note's vault-relative path (with or without <code>.md</code>) or is a folder prefix. Attachments and <code>.canvas</code> files are filtered to the same scope.</p>
+<h2>Frontmatter Gate (<code>--published-only</code>)</h2>
+<p>Following the Obsidian Publish convention, mark individual notes for publication in YAML frontmatter:</p>
+<pre><code class="language-yaml">---
+title: Public Architecture Notes
+publish: true
+tags:
+  - architecture
+---
+</code></pre>
+<p>Boolean <code>publish: true</code> as well as quoted string values <code>&quot;true&quot;</code> and <code>&quot;yes&quot;</code> are accepted. Any note without it is excluded.</p>
+<h2>Leak Prevention Guarantees</h2>
+<p>Whenever <code>--include</code> or <code>--published-only</code> is active, Obsidianator rebuilds the entire graph from scratch so private data cannot leak indirectly:</p>
+<table>
+<thead>
+<tr>
+<th>Vault Element</th>
+<th>Behavior When Excluded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wikilinks &amp; backlinks</td>
+<td>Pruned if either endpoint is excluded</td>
+</tr>
+<tr>
+<td>Graph edges</td>
+<td>Only edges between included notes survive</td>
+</tr>
+<tr>
+<td>Global tags &amp; folders</td>
+<td>Recomputed strictly from surviving notes</td>
+</tr>
+<tr>
+<td>Attachments</td>
+<td>Under <code>--published-only</code>, only attachments referenced in published notes are exported or served</td>
+</tr>
+<tr>
+<td><code>.canvas</code> file nodes</td>
+<td>File nodes pointing to excluded notes (and edges touching them) are stripped; empty canvases are dropped</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!TIP] Preview before publishing
+Run <code>obsidianator serve ./vault --published-only --watch</code> to inspect the exact graph, sidebar, and attachments a public export will produce — <code>/files/</code> enforces the same attachment allowlist in serve mode.</p>
+</blockquote>
+</article></div>
+  </body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; blob:; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob:; font-src &#39;self&#39; data:; connect-src &#39;self&#39;; worker-src &#39;self&#39; blob:">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Obsidian Syntax Support — vault</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <script type="module" crossorigin src="./assets/index-CwxUWkwm.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/mermaid-DYCaRjof.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DB7iE7BN.css">
+      <meta name="description" content="Complete overview of Markdown, Obsidian-flavored syntax, callouts, transclusion, math, Mermaid diagrams, and embeds supported by Obsidianator." />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Obsidian Syntax Support" />
+    <meta property="og:description" content="Complete overview of Markdown, Obsidian-flavored syntax, callouts, transclusion, math, Mermaid diagrams, and embeds supported by Obsidianator." />
+    <meta property="og:site_name" content="vault" />
+    <meta property="article:published_time" content="2026-12-15T00:00:00Z" />
+    <meta property="article:modified_time" content="2026-12-21T16:37:23Z" />
+  </head>
+  <body>
+    <div id="root" data-note-id="features-obsidian-syntax-support" data-routing="path"><article>
+<h1>Obsidian Syntax Support</h1>
+<p>Obsidianator renders GitHub Flavored Markdown alongside Obsidian's native syntax extensions — preprocessed safely through <code>rehype-raw</code> → <code>rehype-sanitize</code> → KaTeX → <code>highlight.js</code>.</p>
+<h2>Wikilinks &amp; Hover Previews</h2>
+<p>Links resolve through a 4-tier lookup: <strong>exact title</strong> → <strong>case-insensitive title</strong> → <strong>frontmatter alias</strong> → <strong>basename slug suffix</strong>. Hover any wikilink below to see its live preview card:</p>
+<ul>
+<li>Standard link: <a href="getting-started-quick-start.html">Quick Start</a></li>
+<li>Aliased link via frontmatter: <a href="getting-started-installation.html">Install</a> or custom label <a href="cli-reference-export-command.html">the export CLI</a></li>
+<li>Section anchor link: <a href="cli-reference-serve-command.html">Live Reload section</a></li>
+<li>Block reference link: <a href="getting-started-quick-start.html">Export command snippet</a></li>
+</ul>
+<h2>Transclusion (Full, Heading, and Block Embeds)</h2>
+<p>Use <code>Note</code>, <code>Note</code>, or <code>Note</code> to transclude content inline. Here is a live block transclusion pulled directly from <a href="getting-started-quick-start.html">Quick Start</a>:</p>
+<p><a href="getting-started-quick-start.html">Quick Start</a></p>
+<h2>Callouts &amp; Admonitions</h2>
+<p>Standard Obsidian callouts (<code>NOTE</code>, <code>INFO</code>, <code>TIP</code>, <code>HINT</code>, <code>SUCCESS</code>, <code>WARNING</code>, <code>DANGER</code>, <code>ERROR</code>, <code>BUG</code>, <code>EXAMPLE</code>, <code>QUOTE</code>) and legacy <code>ad-*</code> code-fence admonitions are supported, including collapsible blocks with <code>-</code>:</p>
+<blockquote>
+<p>[!TIP]- Click to expand: How callouts are parsed
+Callout headers (<code>&gt; [!TYPE]</code>) are converted to sanitized sentinel elements during preprocessing and rendered as styled, accessible React callout cards with icons and optional collapse toggles.</p>
+</blockquote>
+<h2>Inline Formatting, Footnotes &amp; Custom Checkboxes</h2>
+<p>Obsidianator supports ==highlighted text==, superscripts like 2^10^, subscripts like H<del>2</del>O, and footnotes[^1]. Custom Obsidian task statuses also render with dedicated visual markers:</p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Core Markdown &amp; GFM tables</li>
+<li>[/] Live-reloading local server (<code>--watch</code>)</li>
+<li>[!] Host-header DNS-rebinding guard</li>
+<li>[*] Client-side AES-256-GCM encryption</li>
+<li>[?] Optional <code>--chunked</code> lazy loading for large vaults</li>
+<li>[&gt;] Pre-rendered HTML pages for search crawlers</li>
+<li>[-] External runtime dependencies (none required)</li>
+</ul>
+<p>[^1]: Footnote references keep their back-navigation IDs so clicking the return arrow scrolls smoothly back to the paragraph.</p>
+<h2>Math (KaTeX)</h2>
+<p>Inline expressions like $O(|V| + |E|)$ and display equations render natively via KaTeX:</p>
+<p>$$
+\text{DK} = \text{PBKDF2}\bigl(\text{HMAC-SHA256},; P,; S,; c = 600,000,; dkLen = 32\bigr)
+$$</p>
+<h2>Mermaid Diagrams</h2>
+<p>Fenced <code>mermaid</code> blocks render client-side with <code>securityLevel: &quot;strict&quot;</code> and automatically adapt to light and dark mode:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Vault .md &amp; .canvas] --&gt; B[Go Parser]
+    B --&gt; C{Filter &amp; Gate}
+    C --&gt;|--include / publish| D[VaultData JSON]
+    D --&gt; E[Static Export]
+    D --&gt; F[In-Memory Server]
+</code></pre>
+<h2>Media &amp; PDF Embeds</h2>
+<ul>
+<li><strong>Images</strong> (<code>png</code>, <code>jpg</code>, <code>gif</code>, <code>svg</code>, <code>webp</code>, <code>avif</code>) support Obsidian size modifiers (``) and open in a full-screen lightbox on click.</li>
+<li><strong>PDFs</strong> (``) render inline with page navigation using a locally bundled <code>pdfjs-dist</code> worker — no external CDN requests.</li>
+<li><strong>Code blocks</strong> render with <code>highlight.js</code> theme switching (GitHub Light / GitHub Dark) and a one-click copy button.</li>
+</ul>
+</article></div>
+  </body>
+</html>
