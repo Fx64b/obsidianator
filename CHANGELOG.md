@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.3](https://github.com/Fx64b/obsidianator/compare/v0.2.2...v0.2.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* **security:** harden host checks, /files/ allowlist, CSP, crypto, and URL sanitization ([63992d5](https://github.com/Fx64b/obsidianator/commit/63992d5dd976a1e24bcb4c29757d73f64a448122))
+* **security:** upgrade dependencies, harden server & frontend security, and clean up code ([dfbe41a](https://github.com/Fx64b/obsidianator/commit/dfbe41a310aa2a24616cdbf39a9ecc2270010b9e))
+
 ## [0.2.2](https://github.com/Fx64b/obsidianator/compare/v0.2.1...v0.2.2) (2026-06-13)
 
 
