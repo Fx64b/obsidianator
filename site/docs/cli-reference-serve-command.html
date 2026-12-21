@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; blob:; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob:; font-src &#39;self&#39; data:; connect-src &#39;self&#39;; worker-src &#39;self&#39; blob:">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>serve Command — vault</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <script type="module" crossorigin src="./assets/index-CwxUWkwm.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/mermaid-DYCaRjof.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DB7iE7BN.css">
+      <meta name="description" content="Complete CLI reference for obsidianator serve — in-memory vault preview with SSE live reload." />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="serve Command" />
+    <meta property="og:description" content="Complete CLI reference for obsidianator serve — in-memory vault preview with SSE live reload." />
+    <meta property="og:site_name" content="vault" />
+    <meta property="article:published_time" content="2026-12-12T00:00:00Z" />
+    <meta property="article:modified_time" content="2026-12-21T16:37:05Z" />
+  </head>
+  <body>
+    <div id="root" data-note-id="cli-reference-serve-command" data-routing="path"><article>
+<h1>serve Command</h1>
+<p>The <code>serve</code> command parses an Obsidian vault into memory and serves it over HTTP without writing any files to disk.</p>
+<pre><code class="language-bash">obsidianator serve &lt;vault-path&gt; [flags]
+</code></pre>
+<h2>Flags</h2>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Short</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--host</code></td>
+<td>—</td>
+<td><code>127.0.0.1</code></td>
+<td>Address to bind to (pass <code>0.0.0.0</code> to expose on LAN)</td>
+</tr>
+<tr>
+<td><code>--port</code></td>
+<td>—</td>
+<td><code>3000</code></td>
+<td>Port to listen on</td>
+</tr>
+<tr>
+<td><code>--watch</code></td>
+<td><code>-w</code></td>
+<td><code>false</code></td>
+<td>Watch vault files and live-reload connected browsers via SSE</td>
+</tr>
+<tr>
+<td><code>--include</code></td>
+<td>—</td>
+<td><code>[]</code></td>
+<td>Restrict to specific folders or files (repeatable)</td>
+</tr>
+<tr>
+<td><code>--published-only</code></td>
+<td>—</td>
+<td><code>false</code></td>
+<td>Serve only notes with <code>publish: true</code> frontmatter</td>
+</tr>
+</tbody>
+</table>
+<h2>How In-Memory Serving Works</h2>
+<ol>
+<li>Embedded frontend assets (<code>index.html</code>, JS, CSS, fonts) are served directly from Go's <code>embed.FS</code>.</li>
+<li><code>/vault-data.json</code> is serialized in memory and served with <code>Cache-Control: no-store</code>.</li>
+<li>Per-note path routes (<code>/&lt;note-id&gt;.html</code>) are rendered on the fly so path-based navigation matches a static export.</li>
+<li>Attachments under <code>/files/</code> are proxied from disk <strong>only</strong> if they belong to the active parsed/filtered attachment allowlist, contain no hidden dot-segments (such as <code>.trash</code> or <code>.obsidian</code>), resolve inside the vault after symlink evaluation, and carry an allowlisted extension.</li>
+</ol>
+<h2>Live Reload (<code>--watch</code>)</h2>
+<p>Passing <code>-w</code> / <code>--watch</code> starts an <code>fsnotify</code> watcher over all non-hidden vault directories (dynamically watching newly created subdirectories as well). File changes are debounced over <code>400ms</code>, re-parsed atomically, and broadcast over <code>/reload</code> via Server-Sent Events (capped at 100 concurrent subscribers).</p>
+<pre><code class="language-bash"># Preview only notes marked publish: true with automatic reload
+obsidianator serve ./my-vault --published-only --watch --port 8080
+</code></pre>
+<blockquote>
+<p>[!WARNING] Exposing on your local network
+By default, Obsidianator binds strictly to <code>127.0.0.1</code> and enforces <code>Host</code> header validation to prevent DNS rebinding (see <a href="guides-security-model.html">Security Model</a>). Passing <code>--host 0.0.0.0</code> makes the entire vault reachable from any device on the network <strong>without authentication</strong> — only use it on trusted networks.</p>
+</blockquote>
+<h2>Related</h2>
+<ul>
+<li><a href="cli-reference-export-command.html">export Command</a> — generate static HTML and JSON artifacts on disk</li>
+<li><a href="cli-reference-filtering-and-scoping.html">Filtering and Scoping</a> — combine <code>--include</code> and <code>--published-only</code></li>
+<li><a href="architecture-system-architecture.html">System Architecture</a> — details on the SSE broker and <code>liveVault</code> state</li>
+</ul>
+</article></div>
+  </body>
+</html>

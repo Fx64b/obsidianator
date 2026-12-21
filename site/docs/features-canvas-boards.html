@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; blob:; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob:; font-src &#39;self&#39; data:; connect-src &#39;self&#39;; worker-src &#39;self&#39; blob:">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Canvas Boards — vault</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <script type="module" crossorigin src="./assets/index-CwxUWkwm.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/mermaid-DYCaRjof.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DB7iE7BN.css">
+      <meta name="description" content="Render Obsidian .canvas files (JSON Canvas spec) as interactive pan-and-zoom spatial boards." />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Canvas Boards" />
+    <meta property="og:description" content="Render Obsidian .canvas files (JSON Canvas spec) as interactive pan-and-zoom spatial boards." />
+    <meta property="og:site_name" content="vault" />
+    <meta property="article:published_time" content="2026-12-17T00:00:00Z" />
+    <meta property="article:modified_time" content="2026-12-21T16:37:27Z" />
+  </head>
+  <body>
+    <div id="root" data-note-id="features-canvas-boards" data-routing="path"><article>
+<h1>Canvas Boards</h1>
+<p>Obsidianator natively parses <code>.canvas</code> files following the open <a href="https://jsoncanvas.org">JSON Canvas</a> specification and renders them as interactive spatial boards.</p>
+<blockquote>
+<p>[!TIP] Try it right now
+Open <strong>Architecture Map</strong> in the <strong>Canvases</strong> section at the top of the left sidebar to explore a live canvas board built for this documentation vault. Drag the background to pan, scroll to zoom, and click any note card to jump straight to that page.</p>
+</blockquote>
+<h2>Supported Node &amp; Edge Types</h2>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Rendering Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Text nodes</strong></td>
+<td>Rendered as sanitized Markdown with working <code>Wikilinks</code></td>
+</tr>
+<tr>
+<td><strong>File nodes (<code>.md</code>)</strong></td>
+<td>Resolved to internal note IDs with title, excerpt preview, and click-to-navigate</td>
+</tr>
+<tr>
+<td><strong>File nodes (images)</strong></td>
+<td>Displayed directly from vault attachments (<code>./files/...</code>)</td>
+</tr>
+<tr>
+<td><strong>Link nodes</strong></td>
+<td>Rendered as external cards (<code>http://</code> and <code>https://</code> URLs only; unsafe schemes are blocked)</td>
+</tr>
+<tr>
+<td><strong>Groups</strong></td>
+<td>Tinted containers with label badges positioned behind cards</td>
+</tr>
+<tr>
+<td><strong>Edges</strong></td>
+<td>Smooth cubic Bezier curves with side auto-inference, arrowheads, preset/hex colors, and labels</td>
+</tr>
+</tbody>
+</table>
+<h2>Privacy &amp; Filtering on Canvases</h2>
+<p>When you export or serve with <code>--include</code> or <code>--published-only</code> (see <a href="cli-reference-filtering-and-scoping.html">Filtering and Scoping</a>), Obsidianator strips any canvas file node whose target note was excluded — along with every edge connected to it — so private note paths and titles never leak through a canvas board.</p>
+<h2>Security Hardening</h2>
+<ul>
+<li>Only Obsidian preset digits (<code>&quot;1&quot;</code>–<code>&quot;6&quot;</code>) and valid hex colors (<code>#RGB</code>, <code>#RRGGBB</code>, <code>#RRGGBBAA</code>) are accepted for node/edge styling.</li>
+<li>Link cards validate URLs via <code>http:</code> / <code>https:</code> allowlisting, rendering non-HTTP URLs as inert text rather than clickable anchors (see <a href="guides-security-model.html">Security Model</a>).</li>
+</ul>
+</article></div>
+  </body>
+</html>

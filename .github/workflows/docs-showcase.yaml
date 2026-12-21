@@ -1,0 +1,74 @@
+name: Docs Showcase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'vault/**'
+      - 'web/**'
+      - 'internal/**'
+      - 'main.go'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/docs-showcase.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: docs-showcase
+  cancel-in-progress: false
+
+jobs:
+  build-showcase:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.0.2
+
+      - uses: pnpm/action-setup@v5.0.0
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v6.4.0
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - uses: actions/setup-go@v6.4.0
+        with:
+          go-version-file: go.mod
+
+      - name: Install frontend dependencies
+        run: cd web && pnpm install --frozen-lockfile
+
+      - name: Build frontend
+        run: cd web && pnpm build
+
+      - name: Build obsidianator binary
+        run: go build -o obsidianator .
+
+      - name: Export documentation vault to site/docs
+        env:
+          SITE_BASE_URL: ${{ vars.SITE_BASE_URL }}
+        run: |
+          rm -rf site/docs
+          if [ -n "$SITE_BASE_URL" ]; then
+            ./obsidianator export vault --output site/docs --base-url "${SITE_BASE_URL%/}/docs" --feed
+          else
+            ./obsidianator export vault --output site/docs
+          fi
+
+      - name: Commit updated showcase output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A site/docs
+          if git diff --cached --quiet; then
+            echo "Showcase output is already up to date."
+            exit 0
+          fi
+          git commit -m "chore(docs): rebuild showcase vault"
+          git push origin HEAD:main
