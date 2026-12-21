@@ -1,20 +1,20 @@
-import { useState, useEffect, useRef } from "react";
 import {
 	ChevronRight,
-	Hash,
 	FileText,
+	Hash,
 	LayoutDashboard,
 	Search,
 	X,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { useEffect, useRef, useState } from "react";
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import type { Canvas, Note, VaultData, Folder } from "@/types";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
+import type { Canvas, Folder, Note, VaultData } from "@/types";
 
 interface SidebarProps {
 	vault: VaultData;

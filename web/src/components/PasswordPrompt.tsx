@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Lock } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 interface PasswordPromptProps {
 	onUnlock: (password: string) => void;
@@ -17,6 +17,11 @@ export function PasswordPrompt({
 	vaultName,
 }: PasswordPromptProps) {
 	const [password, setPassword] = useState("");
+	const inputRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		inputRef.current?.focus();
+	}, []);
 
 	return (
 		<div className="flex h-screen items-center justify-center bg-background px-4">
@@ -39,8 +44,8 @@ export function PasswordPrompt({
 					</p>
 				</div>
 				<input
+					ref={inputRef}
 					type="password"
-					autoFocus
 					value={password}
 					onChange={(e) => setPassword(e.target.value)}
 					placeholder="Password"

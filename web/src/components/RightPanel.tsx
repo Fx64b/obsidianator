@@ -1,15 +1,15 @@
-import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { useState } from "react";
+import { FrontmatterPanel } from "@/components/FrontmatterPanel";
+import { MiniGraph } from "@/components/MiniGraph";
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { MiniGraph } from "@/components/MiniGraph";
-import { FrontmatterPanel } from "@/components/FrontmatterPanel";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { WikilinkPreview } from "@/components/WikilinkPreview";
+import { cn } from "@/lib/utils";
 import type { Note, VaultData } from "@/types";
 
 function PanelSection({

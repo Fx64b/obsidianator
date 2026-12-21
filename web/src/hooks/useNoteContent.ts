@@ -65,13 +65,13 @@ export function useNoteContent(vault: VaultData | null): NoteContentApi {
 		[chunked],
 	);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: version triggers re-evaluation when ref cache updates
 	const ready = useCallback(
 		(id: string) => !chunked || cacheRef.current.has(id),
-		// version: re-evaluate readiness as chunks arrive
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[chunked, version],
 	);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: version triggers re-derivation when ref cache updates
 	const hydratedVault = useMemo(() => {
 		if (!vault || !chunked) return vault as VaultData;
 		const cache = cacheRef.current;
@@ -82,8 +82,6 @@ export function useNoteContent(vault: VaultData | null): NoteContentApi {
 				return c ? { ...n, content: c.content, plainText: c.plainText } : n;
 			}),
 		};
-		// version: re-derive when chunks load
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [vault, chunked, version]);
 
 	return { hydratedVault, ensure, ready };

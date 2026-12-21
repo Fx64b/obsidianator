@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import Fuse from "fuse.js";
-import { Search, FileText, CornerDownLeft } from "lucide-react";
+import { CornerDownLeft, FileText, Search } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
@@ -115,7 +115,7 @@ export function SearchDialog({
 			setQuery("");
 			setIdx(0);
 		} else setResults(vault.notes.slice(0, 10));
-	}, [open, vault.notes.slice]);
+	}, [open, vault.notes]);
 
 	// Parsed query: structured filters (tag:/path:/title:/line:) + free text.
 	const parsed = useMemo(() => parseSearchQuery(query), [query]);
