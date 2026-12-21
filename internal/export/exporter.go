@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -47,18 +48,18 @@ func Export(data *vault.VaultData, vaultPath, outputDir string, staticFS fs.FS, 
 		return fmt.Errorf("accessing embedded static dir: %w", err)
 	}
 
-	err = fs.WalkDir(sub, ".", func(path string, d fs.DirEntry, err error) error {
+	err = fs.WalkDir(sub, ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if path == "." || path == "placeholder.txt" {
+		if p == "." || p == "placeholder.txt" {
 			return nil
 		}
-		destPath := filepath.Join(outputDir, filepath.FromSlash(path))
+		destPath := filepath.Join(outputDir, filepath.FromSlash(p))
 		if d.IsDir() {
 			return os.MkdirAll(destPath, 0755)
 		}
-		srcFile, err := sub.Open(path)
+		srcFile, err := sub.Open(p)
 		if err != nil {
 			return err
 		}
@@ -77,21 +78,33 @@ func Export(data *vault.VaultData, vaultPath, outputDir string, staticFS fs.FS, 
 
 	// Copy vault attachment files to outputDir/files/
 	if vaultPath != "" && len(data.Attachments) > 0 {
+		resolvedVaultPath, err := filepath.EvalSymlinks(vaultPath)
+		if err != nil {
+			resolvedVaultPath = vaultPath
+		}
 		for _, relPath := range data.Attachments {
+			slashRel := strings.TrimPrefix(path.Clean("/"+relPath), "/")
+			if slashRel == "" || hasHiddenSegment(slashRel) {
+				continue
+			}
 			cleaned := filepath.Clean(filepath.FromSlash(relPath))
-			if strings.HasPrefix(cleaned, "..") {
+			if strings.HasPrefix(cleaned, "..") || filepath.IsAbs(cleaned) {
 				continue
 			}
 			if !allowedAttachmentExt[strings.ToLower(filepath.Ext(cleaned))] {
 				continue
 			}
 			src := filepath.Join(vaultPath, cleaned)
+			resolvedSrc, err := filepath.EvalSymlinks(src)
+			if err != nil || !isSubpath(resolvedVaultPath, resolvedSrc) {
+				continue
+			}
 			dst := filepath.Join(outputDir, "files", cleaned)
 
 			if err := os.MkdirAll(filepath.Dir(dst), 0755); err != nil {
 				continue // best-effort
 			}
-			if err := copyFile(src, dst); err != nil {
+			if err := copyFile(resolvedSrc, dst); err != nil {
 				continue // best-effort
 			}
 		}
@@ -195,6 +208,77 @@ func securityHeaders(next http.Handler) http.Handler {
 	})
 }
 
+// validateHost rejects requests whose Host header does not match the server's
+// bound address (DNS-rebinding protection). When explicitly bound to all
+// interfaces (0.0.0.0 or ::), any Host header is permitted.
+func validateHost(host string, port int, next http.Handler) http.Handler {
+	if host == "0.0.0.0" || host == "::" {
+		return next
+	}
+
+	allowed := map[string]bool{}
+	switch strings.ToLower(strings.Trim(host, "[]")) {
+	case "", "127.0.0.1", "localhost", "::1":
+		allowed["localhost"] = true
+		allowed["127.0.0.1"] = true
+		allowed["::1"] = true
+	default:
+		allowed[strings.ToLower(strings.Trim(host, "[]"))] = true
+	}
+	wantPort := strconv.Itoa(port)
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reqHost, reqPort, ok := splitRequestHost(r.Host)
+		if !ok || !allowed[strings.ToLower(reqHost)] || (port > 0 && reqPort != "" && reqPort != wantPort) {
+			http.Error(w, "Forbidden", http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// splitRequestHost extracts the hostname (without brackets for IPv6) and
+// optional port from an HTTP Host header.
+func splitRequestHost(h string) (host, port string, ok bool) {
+	if h == "" {
+		return "", "", false
+	}
+	if strings.HasPrefix(h, "[") {
+		if strings.HasSuffix(h, "]") {
+			return h[1 : len(h)-1], "", true
+		}
+		parsedHost, parsedPort, err := net.SplitHostPort(h)
+		if err != nil {
+			return "", "", false
+		}
+		return parsedHost, parsedPort, true
+	}
+	if strings.Contains(h, ":") {
+		parsedHost, parsedPort, err := net.SplitHostPort(h)
+		if err != nil {
+			return "", "", false
+		}
+		return parsedHost, parsedPort, true
+	}
+	return h, "", true
+}
+
+// hasHiddenSegment reports whether any slash-separated path segment starts
+// with a dot (e.g. ".obsidian", ".trash", ".env").
+func hasHiddenSegment(slashPath string) bool {
+	for _, seg := range strings.Split(slashPath, "/") {
+		if strings.HasPrefix(seg, ".") {
+			return true
+		}
+	}
+	return false
+}
+
+// isSubpath reports whether target is equal to or strictly beneath root.
+func isSubpath(root, target string) bool {
+	return target == root || strings.HasPrefix(target, root+string(os.PathSeparator))
+}
+
 // allowedAttachmentExt is the set of file extensions that may be served from the vault's
 // /files/ endpoint. Restricting this prevents serving .html (XSS) or other active content.
 var allowedAttachmentExt = map[string]bool{
@@ -206,14 +290,15 @@ var allowedAttachmentExt = map[string]bool{
 	".ttf": true, ".otf": true, ".woff": true, ".woff2": true,
 }
 
-// newServer returns an http.Server with timeouts that protect against slow or
-// stalled connections (Slowloris). ReadTimeout and WriteTimeout are deliberately
-// left unset: /reload is a long-lived SSE stream that must stay open indefinitely,
-// and IdleTimeout only applies between requests so it does not affect it.
-func newServer(addr string, handler http.Handler) *http.Server {
+// newServer returns an http.Server with DNS-rebinding Host validation, security
+// headers, and timeouts that protect against slow or stalled connections
+// (Slowloris). ReadTimeout and WriteTimeout are deliberately left unset:
+// /reload is a long-lived SSE stream that must stay open indefinitely, and
+// IdleTimeout only applies between requests so it does not affect it.
+func newServer(host string, port int, addr string, handler http.Handler) *http.Server {
 	return &http.Server{
 		Addr:              addr,
-		Handler:           securityHeaders(handler),
+		Handler:           validateHost(host, port, securityHeaders(handler)),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 	}
@@ -241,7 +326,7 @@ func listenInfo(host string, port int) (addr, display string) {
 func Serve(outputDir, host string, port int) error {
 	addr, display := listenInfo(host, port)
 	fmt.Printf("Serving at %s\n", display)
-	return newServer(addr, http.FileServer(http.Dir(outputDir))).ListenAndServe()
+	return newServer(host, port, addr, http.FileServer(http.Dir(outputDir))).ListenAndServe()
 }
 
 // ServeInMemory serves an Obsidian vault directly without writing any files to disk.
@@ -299,52 +384,32 @@ func ServeInMemory(
 	}
 	mux.HandleFunc("/files/", func(w http.ResponseWriter, r *http.Request) {
 		rel := strings.TrimPrefix(r.URL.Path, "/files/")
-		abs := filepath.Join(vaultPath, filepath.FromSlash(rel))
-		resolved, err := filepath.EvalSymlinks(abs)
-		if err != nil || (!strings.HasPrefix(resolved, resolvedVaultPath+string(os.PathSeparator)) && resolved != resolvedVaultPath) {
+		cleanRel := strings.TrimPrefix(path.Clean("/"+rel), "/")
+		if cleanRel == "" || hasHiddenSegment(cleanRel) || !live.hasAttachment(cleanRel) {
 			http.NotFound(w, r)
 			return
 		}
-		if !allowedAttachmentExt[strings.ToLower(filepath.Ext(resolved))] {
+		abs := filepath.Join(vaultPath, filepath.FromSlash(cleanRel))
+		resolved, err := filepath.EvalSymlinks(abs)
+		if err != nil || !isSubpath(resolvedVaultPath, resolved) {
 			http.NotFound(w, r)
 			return
+		}
+		ext := strings.ToLower(filepath.Ext(resolved))
+		if !allowedAttachmentExt[ext] {
+			http.NotFound(w, r)
+			return
+		}
+		// Sandbox standalone SVG navigations so embedded scripts cannot execute
+		// in the app's origin while keeping <img src="./files/foo.svg"> working.
+		if ext == ".svg" {
+			w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
 		}
 		http.ServeFile(w, r, resolved)
 	})
 
 	if watchMode {
-		// SSE reload endpoint
-		mux.HandleFunc("/reload", func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Content-Type", "text/event-stream")
-			w.Header().Set("Cache-Control", "no-cache")
-			w.Header().Set("Connection", "keep-alive")
-
-			ch, ok := broker.subscribe()
-			if !ok {
-				http.Error(w, "too many connections", http.StatusServiceUnavailable)
-				return
-			}
-			defer broker.unsubscribe(ch)
-
-			flusher, ok := w.(http.Flusher)
-			if !ok {
-				http.Error(w, "streaming not supported", http.StatusInternalServerError)
-				return
-			}
-			fmt.Fprintf(w, "data: connected\n\n")
-			flusher.Flush()
-
-			ctx := r.Context()
-			for {
-				select {
-				case <-ctx.Done():
-					return
-				case msg := <-ch:
-					fmt.Fprintf(w, "data: %s\n\n", msg)
-					flusher.Flush()
-				}
-			}
-		})
+		mux.HandleFunc("/reload", sseReloadHandler(broker))
 
 		// Start watcher that updates in-memory JSON on vault changes
 		go func() {
@@ -387,18 +452,55 @@ func ServeInMemory(
 		fileServer.ServeHTTP(w, r)
 	})
 
-	return newServer(addr, mux).ListenAndServe()
+	return newServer(host, port, addr, mux).ListenAndServe()
+}
+
+// sseReloadHandler returns an HTTP handler that streams Server-Sent Events
+// from broker for live-reload clients.
+func sseReloadHandler(broker *sseBroker) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("Connection", "keep-alive")
+
+		ch, ok := broker.subscribe()
+		if !ok {
+			http.Error(w, "too many connections", http.StatusServiceUnavailable)
+			return
+		}
+		defer broker.unsubscribe(ch)
+
+		flusher, ok := w.(http.Flusher)
+		if !ok {
+			http.Error(w, "streaming not supported", http.StatusInternalServerError)
+			return
+		}
+		fmt.Fprintf(w, "data: connected\n\n")
+		flusher.Flush()
+
+		ctx := r.Context()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case msg := <-ch:
+				fmt.Fprintf(w, "data: %s\n\n", msg)
+				flusher.Flush()
+			}
+		}
+	}
 }
 
 // liveVault holds the current in-memory parse result for serve mode: the
-// marshaled JSON, the structured data, and derived lookups for the per-note
-// page shells. Updated atomically by the watcher on re-parse.
+// marshaled JSON, the structured data, and derived lookups for per-note page
+// shells and allowed attachments. Updated atomically by the watcher on re-parse.
 type liveVault struct {
-	mu       sync.RWMutex
-	json     []byte
-	data     *vault.VaultData
-	resolver *noteResolver
-	pages    map[string]*vault.Note // page filename → note
+	mu          sync.RWMutex
+	json        []byte
+	data        *vault.VaultData
+	resolver    *noteResolver
+	pages       map[string]*vault.Note // page filename → note
+	attachments map[string]struct{}    // allowed vault-relative slash paths
 }
 
 func (l *liveVault) set(data *vault.VaultData, jsonBytes []byte) {
@@ -406,13 +508,28 @@ func (l *liveVault) set(data *vault.VaultData, jsonBytes []byte) {
 	for i := range data.Notes {
 		pages[NotePageFilename(data.Notes[i].ID)] = &data.Notes[i]
 	}
+	attachments := make(map[string]struct{}, len(data.Attachments))
+	for _, relPath := range data.Attachments {
+		clean := strings.TrimPrefix(path.Clean("/"+relPath), "/")
+		if clean != "" && !hasHiddenSegment(clean) {
+			attachments[clean] = struct{}{}
+		}
+	}
 	resolver := newNoteResolver(data)
 	l.mu.Lock()
 	l.json = jsonBytes
 	l.data = data
 	l.resolver = resolver
 	l.pages = pages
+	l.attachments = attachments
 	l.mu.Unlock()
+}
+
+func (l *liveVault) hasAttachment(cleanRel string) bool {
+	l.mu.RLock()
+	_, ok := l.attachments[cleanRel]
+	l.mu.RUnlock()
+	return ok
 }
 
 func watchVaultInMemory(
@@ -421,18 +538,90 @@ func watchVaultInMemory(
 	broker *sseBroker,
 	live *liveVault,
 ) error {
+	return watchVaultLoop(vaultPath, func() {
+		fmt.Printf("Vault changed, re-parsing...\n")
+		data, err := parseVault(vaultPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "re-parse error: %v\n", err)
+			return
+		}
+		j, err := json.MarshalIndent(data, "", "  ")
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "marshal error: %v\n", err)
+			return
+		}
+		live.set(data, j)
+		fmt.Printf("Re-parsed: %d notes\n", len(data.Notes))
+		broker.broadcast("reload")
+	})
+}
+
+// Watch starts a file watcher on vaultPath, re-exports on .md changes,
+// and serves outputDir with an SSE /reload endpoint.
+func Watch(
+	vaultPath, outputDir, host string,
+	port int,
+	staticFS fs.FS,
+	parseVault func(string) (*vault.VaultData, error),
+	seo SEOOptions,
+) error {
+	addr, display := listenInfo(host, port)
+
+	broker := newSSEBroker()
+	mux := http.NewServeMux()
+	mux.HandleFunc("/reload", sseReloadHandler(broker))
+	mux.Handle("/", http.FileServer(http.Dir(outputDir)))
+
+	// Start watcher in background
+	go func() {
+		if err := watchVault(vaultPath, outputDir, staticFS, parseVault, broker, seo); err != nil {
+			fmt.Fprintf(os.Stderr, "watcher error: %v\n", err)
+		}
+	}()
+
+	fmt.Printf("Watching vault: %s\n", vaultPath)
+	fmt.Printf("Serving at %s (with live reload)\n", display)
+	return newServer(host, port, addr, mux).ListenAndServe()
+}
+
+func watchVault(
+	vaultPath, outputDir string,
+	staticFS fs.FS,
+	parseVault func(string) (*vault.VaultData, error),
+	broker *sseBroker,
+	seo SEOOptions,
+) error {
+	return watchVaultLoop(vaultPath, func() {
+		fmt.Printf("Vault changed, re-exporting...\n")
+		data, err := parseVault(vaultPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "re-parse error: %v\n", err)
+			return
+		}
+		if err := Export(data, vaultPath, outputDir, staticFS, seo); err != nil {
+			fmt.Fprintf(os.Stderr, "re-export error: %v\n", err)
+			return
+		}
+		fmt.Printf("Re-exported: %d notes\n", len(data.Notes))
+		broker.broadcast("reload")
+	})
+}
+
+// watchVaultLoop watches vaultPath (and newly created non-hidden subdirectories)
+// and invokes onChange after a 400ms debounce whenever a vault file changes.
+func watchVaultLoop(vaultPath string, onChange func()) error {
 	watcher, err := fsnotify.NewWatcher()
 	if err != nil {
 		return fmt.Errorf("creating watcher: %w", err)
 	}
 	defer watcher.Close()
 
-	err = filepath.WalkDir(vaultPath, func(path string, d fs.DirEntry, err error) error {
+	err = filepath.WalkDir(vaultPath, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if d.IsDir() && !strings.HasPrefix(d.Name(), ".") {
-			return watcher.Add(path)
+			return watcher.Add(p)
 		}
 		return nil
 	})
@@ -461,164 +650,8 @@ func watchVaultInMemory(
 				if debounce != nil {
 					debounce.Stop()
 				}
-				debounce = time.AfterFunc(debounceDelay, func() {
-					fmt.Printf("Vault changed, re-parsing...\n")
-					data, err := parseVault(vaultPath)
-					if err != nil {
-						fmt.Fprintf(os.Stderr, "re-parse error: %v\n", err)
-						return
-					}
-					j, err := json.MarshalIndent(data, "", "  ")
-					if err != nil {
-						fmt.Fprintf(os.Stderr, "marshal error: %v\n", err)
-						return
-					}
-					live.set(data, j)
-					fmt.Printf("Re-parsed: %d notes\n", len(data.Notes))
-					broker.broadcast("reload")
-				})
+				debounce = time.AfterFunc(debounceDelay, onChange)
 			}
-		case err, ok := <-watcher.Errors:
-			if !ok {
-				return nil
-			}
-			fmt.Fprintf(os.Stderr, "watcher error: %v\n", err)
-		}
-	}
-}
-
-// Watch starts a file watcher on vaultPath, re-exports on .md changes,
-// and serves outputDir with an SSE /reload endpoint.
-func Watch(
-	vaultPath, outputDir, host string,
-	port int,
-	staticFS fs.FS,
-	parseVault func(string) (*vault.VaultData, error),
-	seo SEOOptions,
-) error {
-	addr, display := listenInfo(host, port)
-
-	// SSE broker
-	broker := newSSEBroker()
-
-	mux := http.NewServeMux()
-
-	// SSE reload endpoint
-	mux.HandleFunc("/reload", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/event-stream")
-		w.Header().Set("Cache-Control", "no-cache")
-		w.Header().Set("Connection", "keep-alive")
-
-		ch, ok := broker.subscribe()
-		if !ok {
-			http.Error(w, "too many connections", http.StatusServiceUnavailable)
-			return
-		}
-		defer broker.unsubscribe(ch)
-
-		flusher, ok := w.(http.Flusher)
-		if !ok {
-			http.Error(w, "streaming not supported", http.StatusInternalServerError)
-			return
-		}
-
-		// Send initial ping
-		fmt.Fprintf(w, "data: connected\n\n")
-		flusher.Flush()
-
-		ctx := r.Context()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case msg := <-ch:
-				fmt.Fprintf(w, "data: %s\n\n", msg)
-				flusher.Flush()
-			}
-		}
-	})
-
-	// All other routes → static files
-	fileServer := http.FileServer(http.Dir(outputDir))
-	mux.Handle("/", fileServer)
-
-	// Start watcher in background
-	go func() {
-		if err := watchVault(vaultPath, outputDir, staticFS, parseVault, broker, seo); err != nil {
-			fmt.Fprintf(os.Stderr, "watcher error: %v\n", err)
-		}
-	}()
-
-	fmt.Printf("Watching vault: %s\n", vaultPath)
-	fmt.Printf("Serving at %s (with live reload)\n", display)
-	return newServer(addr, mux).ListenAndServe()
-}
-
-func watchVault(
-	vaultPath, outputDir string,
-	staticFS fs.FS,
-	parseVault func(string) (*vault.VaultData, error),
-	broker *sseBroker,
-	seo SEOOptions,
-) error {
-	watcher, err := fsnotify.NewWatcher()
-	if err != nil {
-		return fmt.Errorf("creating watcher: %w", err)
-	}
-	defer watcher.Close()
-
-	// Watch all subdirectories recursively
-	err = filepath.WalkDir(vaultPath, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() && !strings.HasPrefix(d.Name(), ".") {
-			return watcher.Add(path)
-		}
-		return nil
-	})
-	if err != nil {
-		return fmt.Errorf("setting up watches: %w", err)
-	}
-
-	// Debounce timer
-	var debounce *time.Timer
-	const debounceDelay = 400 * time.Millisecond
-
-	for {
-		select {
-		case event, ok := <-watcher.Events:
-			if !ok {
-				return nil
-			}
-			// Watch newly created subdirectories so notes added to new folders are picked up.
-			if event.Has(fsnotify.Create) {
-				watchNewDir(watcher, event.Name)
-			}
-			if !isVaultFile(event.Name) {
-				continue
-			}
-			if event.Has(fsnotify.Write) || event.Has(fsnotify.Create) ||
-				event.Has(fsnotify.Remove) || event.Has(fsnotify.Rename) {
-				if debounce != nil {
-					debounce.Stop()
-				}
-				debounce = time.AfterFunc(debounceDelay, func() {
-					fmt.Printf("Vault changed, re-exporting...\n")
-					data, err := parseVault(vaultPath)
-					if err != nil {
-						fmt.Fprintf(os.Stderr, "re-parse error: %v\n", err)
-						return
-					}
-					if err := Export(data, vaultPath, outputDir, staticFS, seo); err != nil {
-						fmt.Fprintf(os.Stderr, "re-export error: %v\n", err)
-						return
-					}
-					fmt.Printf("Re-exported: %d notes\n", len(data.Notes))
-					broker.broadcast("reload")
-				})
-			}
-
 		case err, ok := <-watcher.Errors:
 			if !ok {
 				return nil

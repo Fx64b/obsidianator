@@ -1,35 +1,35 @@
-import {
-	useState,
-	useEffect,
-	useLayoutEffect,
-	useCallback,
-	useRef,
-} from "react";
 import githubCss from "highlight.js/styles/github.css?inline";
 import githubDarkCss from "highlight.js/styles/github-dark.css?inline";
 import {
-	Search,
-	GitGraph,
-	FileText,
-	Moon,
-	Sun,
-	PanelLeft,
-	PanelRight,
 	ChevronLeft,
 	ChevronRight,
+	FileText,
+	GitGraph,
+	Moon,
+	PanelLeft,
+	PanelRight,
+	Search,
+	Sun,
 } from "lucide-react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { Layout } from "@/components/Layout";
 import { PasswordPrompt } from "@/components/PasswordPrompt";
 import { SearchDialog } from "@/components/SearchDialog";
 import {
-	TooltipProvider,
 	Tooltip,
-	TooltipTrigger,
 	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useVaultData } from "@/hooks/useVaultData";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { NoteContentContext, useNoteContent } from "@/hooks/useNoteContent";
+import { useVaultData } from "@/hooks/useVaultData";
 import {
 	getPageContext,
 	noteIdFromLocation,
@@ -160,6 +160,7 @@ export default function App() {
 	// Must NOT depend on activeNoteId — otherwise it fights the URL-writer effect
 	// below and creates an infinite A↔B loop on in-app back/forward navigation,
 	// where the URL and activeNoteId are briefly out of sync.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: intentionally runs only on vault load; adding activeNoteId fights the URL-writer effect on back/forward navigation
 	useEffect(() => {
 		if (!vault || vault.notes.length === 0) return;
 		const urlId = noteIdFromLocation(routing) ?? page.initialNoteId;
@@ -172,7 +173,6 @@ export default function App() {
 		) {
 			setActiveNoteId(vault.notes[0].id);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [vault]);
 
 	// Keep the URL in sync whenever activeNoteId changes. Gated on the vault

@@ -231,8 +231,14 @@ export function preprocessContent(content: string, vault: VaultData): string {
 			const vaultPath = vault.attachments[key];
 			const src = vaultPath ? `./files/${vaultPath}` : name;
 			if (imgWidth) {
+				const escapeAttr = (s: string) =>
+					s
+						.replace(/&/g, "&amp;")
+						.replace(/"/g, "&quot;")
+						.replace(/</g, "&lt;")
+						.replace(/>/g, "&gt;");
 				const heightAttr = imgHeight ? ` height="${imgHeight}"` : "";
-				return `<img src="${src}" alt="${name}" width="${imgWidth}"${heightAttr} />`;
+				return `<img src="${escapeAttr(src)}" alt="${escapeAttr(name)}" width="${imgWidth}"${heightAttr} />`;
 			}
 			return `![${name}](${src})`;
 		}

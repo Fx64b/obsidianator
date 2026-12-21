@@ -1,10 +1,10 @@
 package export
 
 import (
-	"io"
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -291,6 +291,66 @@ func TestSecurityHeaders(t *testing.T) {
 	}
 }
 
+func TestValidateHost(t *testing.T) {
+	okHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	t.Run("loopback allows localhost, 127.0.0.1, ::1 and rejects foreign hosts", func(t *testing.T) {
+		h := validateHost("127.0.0.1", 3000, okHandler)
+		for _, host := range []string{"localhost:3000", "127.0.0.1:3000", "[::1]:3000", "localhost", "127.0.0.1", "[::1]"} {
+			req := httptest.NewRequest(http.MethodGet, "/", nil)
+			req.Host = host
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK {
+				t.Errorf("Host %q got status %d; want 200", host, rec.Code)
+			}
+		}
+		for _, host := range []string{"evil.example:3000", "evil.example", "127.0.0.1:9999", "localhost.evil.com:3000", ""} {
+			req := httptest.NewRequest(http.MethodGet, "/", nil)
+			req.Host = host
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			if rec.Code != http.StatusForbidden {
+				t.Errorf("Host %q got status %d; want 403", host, rec.Code)
+			}
+		}
+	})
+
+	t.Run("explicit interface restricts to that host", func(t *testing.T) {
+		h := validateHost("192.168.1.5", 4000, okHandler)
+		req := httptest.NewRequest(http.MethodGet, "/", nil)
+		req.Host = "192.168.1.5:4000"
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Errorf("allowed interface host got %d; want 200", rec.Code)
+		}
+
+		req2 := httptest.NewRequest(http.MethodGet, "/", nil)
+		req2.Host = "evil.example:4000"
+		rec2 := httptest.NewRecorder()
+		h.ServeHTTP(rec2, req2)
+		if rec2.Code != http.StatusForbidden {
+			t.Errorf("foreign host got %d; want 403", rec2.Code)
+		}
+	})
+
+	t.Run("wildcard bind permits any host", func(t *testing.T) {
+		for _, bind := range []string{"0.0.0.0", "::"} {
+			h := validateHost(bind, 3000, okHandler)
+			req := httptest.NewRequest(http.MethodGet, "/", nil)
+			req.Host = "my-lan-host.local:3000"
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK {
+				t.Errorf("bind %s with LAN host got %d; want 200", bind, rec.Code)
+			}
+		}
+	})
+}
+
 // ── sseBroker ─────────────────────────────────────────────────────────────────
 
 func TestSSEBroker(t *testing.T) {
@@ -503,18 +563,73 @@ func TestServeInMemory(t *testing.T) {
 		defer os.Remove(outside)
 
 		// Send raw request to bypass Go client path normalization
-		conn, err := net.Dial("tcp", strings.TrimPrefix(base, "http://"))
+		addr := strings.TrimPrefix(base, "http://")
+		conn, err := net.Dial("tcp", addr)
 		if err != nil {
 			t.Fatal(err)
 		}
 		defer conn.Close()
-		fmt.Fprintf(conn, "GET /files/../outside.png HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+		fmt.Fprintf(conn, "GET /files/../outside.png HTTP/1.1\r\nHost: %s\r\nConnection: close\r\n\r\n", addr)
 		status, err := bufio.NewReader(conn).ReadString('\n')
 		if err != nil {
 			t.Fatal(err)
 		}
 		if strings.Contains(status, "200") {
 			t.Errorf("path traversal returned %q; want non-200", strings.TrimSpace(status))
+		}
+	})
+
+	t.Run("rejects DNS-rebinding Host header", func(t *testing.T) {
+		addr := strings.TrimPrefix(base, "http://")
+		conn, err := net.Dial("tcp", addr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer conn.Close()
+		fmt.Fprintf(conn, "GET /vault-data.json HTTP/1.1\r\nHost: evil.example\r\nConnection: close\r\n\r\n")
+		status, err := bufio.NewReader(conn).ReadString('\n')
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(status, "403") {
+			t.Errorf("foreign Host returned %q; want 403", strings.TrimSpace(status))
+		}
+	})
+
+	t.Run("blocks files inside hidden directories", func(t *testing.T) {
+		trashDir := filepath.Join(vaultDir, ".trash")
+		if err := os.MkdirAll(trashDir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(trashDir, "deleted.png"), []byte("secret"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		resp, err := http.Get(base + "/files/.trash/deleted.png")
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusNotFound {
+			t.Errorf("hidden dir attachment status = %d; want 404", resp.StatusCode)
+		}
+	})
+
+	t.Run("sandboxes SVG attachments with restrictive CSP", func(t *testing.T) {
+		svgVault := writeTestVault(t)
+		if err := os.WriteFile(filepath.Join(svgVault, "diagram.svg"), []byte(`<svg><script>alert(1)</script></svg>`), 0644); err != nil {
+			t.Fatal(err)
+		}
+		svgBase := startInMemoryServer(t, svgVault, false)
+		resp, err := http.Get(svgBase + "/files/diagram.svg")
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("status = %d; want 200", resp.StatusCode)
+		}
+		if csp := resp.Header.Get("Content-Security-Policy"); !strings.Contains(csp, "sandbox") {
+			t.Errorf("SVG CSP = %q; want sandbox directive", csp)
 		}
 	})
 

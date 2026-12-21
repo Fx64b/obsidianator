@@ -1,9 +1,10 @@
+import { ExternalLink, FileText, Link2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
-import { ExternalLink, FileText, Link2 } from "lucide-react";
+import { useEnsureContent } from "@/hooks/useNoteContent";
 import {
 	arrowRotation,
 	type Bounds,
@@ -13,9 +14,12 @@ import {
 	type Rect,
 	type Side,
 } from "@/lib/canvas";
-import { useEnsureContent } from "@/hooks/useNoteContent";
 import { preprocessContent } from "@/lib/markdown";
-import { sanitizeSchema } from "@/lib/sanitizeSchema";
+import {
+	isSafeExternalUrl,
+	safeUrlTransform,
+	sanitizeSchema,
+} from "@/lib/sanitizeSchema";
 import { cn } from "@/lib/utils";
 import type { Canvas, CanvasNode, VaultData } from "@/types";
 
@@ -386,7 +390,7 @@ function CanvasTextNode({
 			<ReactMarkdown
 				remarkPlugins={[remarkGfm]}
 				rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema]]}
-				urlTransform={(u) => u}
+				urlTransform={safeUrlTransform}
 				components={{
 					a({ href, children }) {
 						if (href?.startsWith("wiki:")) {
@@ -421,11 +425,25 @@ function CanvasTextNode({
 }
 
 function CanvasLinkNode({ url }: { url: string }) {
+	const safe = isSafeExternalUrl(url);
 	let host = url;
-	try {
-		host = new URL(url).host;
-	} catch {
-		// keep raw url as label
+	if (safe) {
+		try {
+			host = new URL(url).host;
+		} catch {
+			// keep raw url as label
+		}
+	}
+	if (!safe) {
+		return (
+			<div className="flex h-full flex-col gap-1 p-3 text-muted-foreground">
+				<span className="flex items-center gap-1.5 text-xs">
+					<Link2 className="h-3.5 w-3.5 shrink-0" />
+					Invalid link
+				</span>
+				<span className="truncate text-sm">{url}</span>
+			</div>
+		);
 	}
 	return (
 		<a

@@ -8,6 +8,8 @@
 //   marks those pages with data attributes on #root (an inline <script>
 //   would violate the serve-mode CSP).
 
+import { safeDecodeURIComponent } from "@/lib/sanitizeSchema";
+
 export type RoutingMode = "hash" | "path";
 
 // Mirrors NotePageFilename in internal/export/seo.go — a note whose id would
@@ -21,7 +23,7 @@ export function notePageFilename(id: string): string {
 export function noteIdFromPath(pathname: string): string | null {
 	const base = pathname.split("/").pop() ?? "";
 	if (!base.endsWith(".html")) return null;
-	const stem = decodeURIComponent(base.slice(0, -".html".length));
+	const stem = safeDecodeURIComponent(base.slice(0, -".html".length));
 	if (stem === "index-note") return "index";
 	if (stem === "" || stem === "index") return null;
 	return stem;

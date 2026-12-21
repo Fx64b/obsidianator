@@ -13,10 +13,16 @@ const PRESET_COLORS: Record<string, string> = {
 	"6": "#9259e0", // purple
 };
 
-// Resolve a canvas color value to a CSS color, or undefined when unset.
+const HEX_COLOR_RE =
+	/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+// Resolve a canvas color value to a CSS color, or undefined when unset or invalid.
+// Per JSON Canvas spec, only preset digits "1".."6" and hex colors are valid.
 export function canvasColor(color?: string): string | undefined {
 	if (!color) return undefined;
-	return PRESET_COLORS[color] ?? color;
+	const trimmed = color.trim();
+	if (PRESET_COLORS[trimmed]) return PRESET_COLORS[trimmed];
+	return HEX_COLOR_RE.test(trimmed) ? trimmed : undefined;
 }
 
 export interface Rect {

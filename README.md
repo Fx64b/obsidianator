@@ -102,10 +102,11 @@ sidebar; note cards link straight into the vault.
 ### Password-protected sharing
 
 ```sh
-obsidianator export ./my-vault --output ./dist --password "correct horse battery staple"
+OBSIDIANATOR_PASSWORD="correct horse battery staple" obsidianator export ./my-vault --output ./dist
+# or pass --password directly (avoid on shared machines where argv is visible in ps)
 ```
 
-`--password` encrypts the vault (PBKDF2-SHA256 → AES-256-GCM) so the exported
+`--password` (or `OBSIDIANATOR_PASSWORD`) encrypts the vault (PBKDF2-SHA256 → AES-256-GCM) so the exported
 site is unreadable until the password is entered in the browser, where it is
 decrypted entirely client-side. This lets you host a private vault on any
 static host (GitHub Pages, S3, Netlify…) without a backend. The password is

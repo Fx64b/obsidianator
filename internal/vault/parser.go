@@ -153,8 +153,8 @@ func ParseVault(vaultPath string) (*VaultData, error) {
 			edges = append(edges, Edge{Source: note.ID, Target: target})
 		}
 	}
-	for i, note := range notes {
-		notes[i].Backlinks = backlinkMap[note.ID]
+	for i := range notes {
+		notes[i].Backlinks = backlinkMap[notes[i].ID]
 		if notes[i].Backlinks == nil {
 			notes[i].Backlinks = []string{}
 		}
@@ -167,7 +167,6 @@ func ParseVault(vaultPath string) (*VaultData, error) {
 		if notes[i].Headers == nil {
 			notes[i].Headers = []Header{}
 		}
-		_ = note
 	}
 
 	// --- Collect global tag set ---

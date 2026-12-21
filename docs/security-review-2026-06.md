@@ -172,10 +172,23 @@ Fixed on `claude/app-security-review-braklk` (commit `58e477b`):
   `IdleTimeout: 2m` on all three servers; read/write timeouts intentionally
   unset so the `/reload` SSE stream stays open.
 
-Open (accepted for now, revisit before any "serve publicly" feature):
+Fixed in the December 2026 maintenance & security pass:
 
-- **H2** — Host-header validation / DNS-rebinding protection.
-- **M2** — CSP for exported static sites; SVG attachments copied verbatim.
-- **L1** — `/files/` can serve allowlisted-extension files from hidden
-  directories (e.g. `.trash`).
-- **L2 / L3** — DOM-clobber prefix and `urlTransform` defense-in-depth.
+- **H2** — `validateHost` middleware added to `newServer` across `Serve`,
+  `ServeInMemory`, and `Watch`, rejecting foreign `Host` headers with `403`
+  when bound to loopback or an explicit interface (DNS-rebinding protection).
+- **M2** — production Vite builds now inject a `<meta http-equiv="Content-Security-Policy">`
+  tag into `index.html` (and therefore every pre-rendered note page), and
+  `/files/*.svg` in `ServeInMemory` responds with a sandboxed CSP header.
+- **L1** — `/files/` in `ServeInMemory` now rejects hidden path segments
+  (`.trash`, `.obsidian`) and restricts serving to the active filtered
+  `data.Attachments` allowlist (honoring `--published-only` and `--include`).
+- **L3** — replaced permissive `urlTransform={(url) => url}` across
+  `MarkdownView`, `CanvasView`, and `WikilinkPreview` with an allowlist-based
+  `safeUrlTransform`, and hardened `CanvasLinkNode` against `javascript:` URLs
+  and `canvasColor` against non-hex CSS values.
+
+Open (accepted for now):
+
+- **L2** — DOM-clobber prefix (`clobberPrefix: ""` retained for `remark-gfm`
+  footnote anchor compatibility).

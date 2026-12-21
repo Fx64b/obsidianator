@@ -19,7 +19,11 @@ import {
 	preprocessContent,
 	stripFrontmatter,
 } from "@/lib/markdown";
-import { sanitizeSchema } from "@/lib/sanitizeSchema";
+import {
+	safeDecodeURIComponent,
+	safeUrlTransform,
+	sanitizeSchema,
+} from "@/lib/sanitizeSchema";
 import type { Note, VaultData } from "@/types";
 
 const PREVIEW_CHAR_LIMIT = 1200;
@@ -71,7 +75,7 @@ const previewComponents = {
 		if (src?.startsWith("__PDF_EMBED__")) {
 			return (
 				<span className="text-xs italic text-muted-foreground">
-					PDF: {decodeURIComponent(src.slice("__PDF_EMBED__".length))}
+					PDF: {safeDecodeURIComponent(src.slice("__PDF_EMBED__".length))}
 				</span>
 			);
 		}
@@ -144,7 +148,7 @@ export function NotePreviewBody({ note, anchor, vault }: NotePreviewBodyProps) {
 									rehypeKatex,
 									rehypeHighlight,
 								]}
-								urlTransform={(url) => url}
+								urlTransform={safeUrlTransform}
 								components={previewComponents}
 							>
 								{processed}

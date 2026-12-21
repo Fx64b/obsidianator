@@ -151,6 +151,26 @@ describe("CanvasView", () => {
 		expect(link).toHaveAttribute("target", "_blank");
 	});
 
+	it("refuses to render an anchor for javascript: link nodes", () => {
+		renderCanvas(
+			makeCanvas({
+				nodes: [
+					{
+						id: "evil",
+						type: "link",
+						x: 0,
+						y: 0,
+						width: 200,
+						height: 80,
+						url: "javascript:alert(1)",
+					},
+				],
+			}),
+		);
+		expect(screen.queryByRole("link")).not.toBeInTheDocument();
+		expect(screen.getByText("Invalid link")).toBeInTheDocument();
+	});
+
 	it("renders a group label", () => {
 		renderCanvas(
 			makeCanvas({

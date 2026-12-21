@@ -1,8 +1,8 @@
-import { useCallback, useRef, useEffect, useState, useMemo } from "react";
+import { ChevronDown, Search, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
-import { Search, X, ChevronDown } from "lucide-react";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import {
 	type ColorMode,
 	createdBounds,
@@ -60,7 +60,7 @@ export function GraphView({
 }: GraphViewProps) {
 	const fgRef = useRef<ForceGraphMethods | undefined>(undefined);
 	const containerRef = useRef<HTMLDivElement>(null);
-	const timerRef = useRef<ReturnType<typeof setTimeout>>();
+	const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
 	const [tagSearch, setTagSearch] = useState("");
 	const [activeTag, setActiveTag] = useState<string | null>(null);

@@ -25,6 +25,9 @@ func TestEncryptDecryptRoundTrip(t *testing.T) {
 	if !env.Encrypted || env.KDF != "pbkdf2-sha256" {
 		t.Errorf("envelope marker/kdf wrong: %+v", env)
 	}
+	if env.Iterations < 600_000 {
+		t.Errorf("iterations = %d; want >= 600000", env.Iterations)
+	}
 	if strings.Contains(string(envelope), "secret vault") {
 		t.Error("plaintext leaked into envelope")
 	}
@@ -45,6 +48,19 @@ func TestDecryptWrongPasswordFails(t *testing.T) {
 	}
 	if _, err := decryptVaultData(envelope, "wrong"); err == nil {
 		t.Error("expected decryption to fail with the wrong password")
+	}
+}
+
+func TestDecryptRejectsInvalidEnvelopeParams(t *testing.T) {
+	cases := []string{
+		`{"encrypted":true,"kdf":"md5","iterations":600000,"salt":"AA==","iv":"AA==","ciphertext":"AA=="}`,
+		`{"encrypted":true,"kdf":"pbkdf2-sha256","iterations":1,"salt":"AA==","iv":"AA==","ciphertext":"AA=="}`,
+		`{"encrypted":true,"kdf":"pbkdf2-sha256","iterations":999999999,"salt":"AA==","iv":"AA==","ciphertext":"AA=="}`,
+	}
+	for _, tc := range cases {
+		if _, err := decryptVaultData([]byte(tc), "pw"); err == nil {
+			t.Errorf("expected error for invalid envelope %s", tc)
+		}
 	}
 }
 

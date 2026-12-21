@@ -1,4 +1,4 @@
-import { useCallback, useRef, useEffect, useState, memo, useMemo } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
 import type { Note, VaultData } from "@/types";
 
@@ -17,7 +17,7 @@ export const MiniGraph = memo(function MiniGraph({
 }: MiniGraphProps) {
 	const fgRef = useRef<ForceGraphMethods | undefined>(undefined);
 	const containerRef = useRef<HTMLDivElement>(null);
-	const timerRef = useRef<ReturnType<typeof setTimeout>>();
+	const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const [dimensions, setDimensions] = useState({ width: 260, height: 260 });
 
 	useEffect(() => {

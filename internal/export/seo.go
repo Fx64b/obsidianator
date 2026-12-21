@@ -282,7 +282,8 @@ func Sitemap(data *vault.VaultData, baseURL string) ([]byte, error) {
 
 // RobotsTxt renders a robots.txt pointing crawlers at the sitemap.
 func RobotsTxt(baseURL string) []byte {
-	return []byte("User-agent: *\nAllow: /\n\nSitemap: " + baseURL + "/sitemap.xml\n")
+	safeURL := strings.NewReplacer("\r", "", "\n", "").Replace(baseURL)
+	return []byte("User-agent: *\nAllow: /\n\nSitemap: " + safeURL + "/sitemap.xml\n")
 }
 
 type rssItem struct {

@@ -11,7 +11,7 @@ type VaultData struct {
 	Folders     []Folder          `json:"folders"`
 	Edges       []Edge            `json:"edges"`
 	Attachments map[string]string `json:"attachments"` // lowercase-basename → vault-relative-path
-	Canvases    []Canvas          `json:"canvases"`     // parsed .canvas files (JSON Canvas spec)
+	Canvases    []Canvas          `json:"canvases"`    // parsed .canvas files (JSON Canvas spec)
 }
 
 // Note represents a single markdown note in the vault.
