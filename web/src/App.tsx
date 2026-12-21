@@ -336,7 +336,7 @@ export default function App() {
 						{/* Brand */}
 						<div className="flex min-w-0 items-center gap-1.5 select-none">
 							<img
-								src="/logo.svg"
+								src="./logo.svg"
 								alt=""
 								className={cn("h-5 w-auto shrink-0", dark && "invert")}
 							/>

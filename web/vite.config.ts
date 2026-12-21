@@ -13,6 +13,7 @@ const EXPORT_CSP =
 	"worker-src 'self' blob:";
 
 export default defineConfig(({ command }) => ({
+	base: "./",
 	plugins: [
 		tailwindcss(),
 		react(),
