@@ -196,7 +196,7 @@ export default function App() {
 		if (!vault) return;
 		const siteName = vault.name || "Obsidianator";
 		const note = vault.notes.find((n) => n.id === activeNoteId);
-		document.title = note ? `${note.title} — ${siteName}` : siteName;
+		document.title = note ? `${note.title} - ${siteName}` : siteName;
 	}, [vault, activeNoteId]);
 
 	// In chunked mode, fetch the active note's content plus the content of

@@ -33,16 +33,16 @@ flowchart TD
 
 ### Vault Parser (`internal/vault/`)
 Pure filesystem reader with no write side effects:
-- **Walk & parse** — reads `.md` notes, `.canvas` JSON documents, and recognized attachments while skipping hidden directories and out-of-vault symlinks.
-- **Stable note IDs** — `pathToID` converts relative paths into lowercase URL-safe slugs.
-- **3-tier wikilink resolution** — resolves `[[links]]` by exact title, case-insensitive title, then deterministic basename slug suffix (plus frontmatter aliases).
-- **4-pass folder tree** — discovers all ancestor directories, allocates folder nodes, assigns notes, and links parent ↔ child edges.
-- **Post-parse filtering** — `FilterVaultData` (`--include`) and `FilterPublished` (`--published-only`) reconstruct edges, backlinks, tags, folders, attachments, and canvas nodes so excluded content never leaks.
+- **Walk & parse** - reads `.md` notes, `.canvas` JSON documents, and recognized attachments while skipping hidden directories and out-of-vault symlinks.
+- **Stable note IDs** - `pathToID` converts relative paths into lowercase URL-safe slugs.
+- **3-tier wikilink resolution** - resolves `[[links]]` by exact title, case-insensitive title, then deterministic basename slug suffix (plus frontmatter aliases).
+- **4-pass folder tree** - discovers all ancestor directories, allocates folder nodes, assigns notes, and links parent ↔ child edges.
+- **Post-parse filtering** - `FilterVaultData` (`--include`) and `FilterPublished` (`--published-only`) reconstruct edges, backlinks, tags, folders, attachments, and canvas nodes so excluded content never leaks.
 
 ### Exporter & HTTP Server (`internal/export/`)
-- **`Export`** — copies embedded `static/` assets, verified attachments, `vault-data.json` (plain, `--chunked`, or `--password` encrypted), and pre-rendered SEO files (`<id>.html`, `sitemap.xml`, `robots.txt`, `feed.xml`).
-- **`ServeInMemory`** — serves the embedded SPA and in-memory JSON without touching disk, proxies allowlisted vault attachments, and renders per-note HTML shells on the fly.
-- **Watcher & SSE broker** — a shared `fsnotify` loop (`watchVaultLoop`) debounces changes over `400ms` and broadcasts `"reload"` to connected browsers over `/reload`.
+- **`Export`** - copies embedded `static/` assets, verified attachments, `vault-data.json` (plain, `--chunked`, or `--password` encrypted), and pre-rendered SEO files (`<id>.html`, `sitemap.xml`, `robots.txt`, `feed.xml`).
+- **`ServeInMemory`** - serves the embedded SPA and in-memory JSON without touching disk, proxies allowlisted vault attachments, and renders per-note HTML shells on the fly.
+- **Watcher & SSE broker** - a shared `fsnotify` loop (`watchVaultLoop`) debounces changes over `400ms` and broadcasts `"reload"` to connected browsers over `/reload`.
 
 ## React Frontend (`web/src/`)
 
@@ -55,6 +55,6 @@ Once loaded, the SPA operates entirely client-side:
 
 ## Related
 
-- [[Welcome]] — documentation home
-- [[Security Model]] — security architecture and controls
-- [[Publishing and SEO]] — deploying exports in CI/CD
+- [[Welcome]] - documentation home
+- [[Security Model]] - security architecture and controls
+- [[Publishing and SEO]] - deploying exports in CI/CD

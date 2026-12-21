@@ -253,7 +253,7 @@ describe("preprocessContent", () => {
 			expect(out).toContain("> # Welcome");
 			expect(out).toContain("> Hello world.");
 			// the attribution wikilink is itself resolved by the later wikilink pass
-			expect(out).toContain("— *[Welcome](wiki:welcome)*");
+			expect(out).toContain("\\- *[Welcome](wiki:welcome)*");
 			// the transcluded frontmatter must not leak
 			expect(out).not.toContain("title: Welcome");
 		});
@@ -272,7 +272,7 @@ describe("preprocessContent", () => {
 			expect(out).toContain("> Alpha body.");
 			expect(out).toContain("> ### Alpha Child");
 			expect(out).not.toContain("Beta body.");
-			expect(out).toContain("— *[Sections › Alpha](wiki:sections#alpha)*");
+			expect(out).toContain("\\- *[Sections › Alpha](wiki:sections#alpha)*");
 		});
 
 		it("block embeds quote the tagged block, marker stripped", () => {
@@ -280,7 +280,7 @@ describe("preprocessContent", () => {
 			expect(out).toContain("> Beta body.");
 			expect(out).not.toContain("^beta-fact");
 			expect(out).not.toContain("Alpha body.");
-			expect(out).toContain("— *[Sections](wiki:sections#beta-fact)*");
+			expect(out).toContain("\\- *[Sections](wiki:sections#beta-fact)*");
 		});
 
 		it("embeds with unresolvable anchors degrade to inline code", () => {

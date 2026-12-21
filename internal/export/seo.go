@@ -211,7 +211,7 @@ func BuildNotePage(indexHTML []byte, note *vault.Note, data *vault.VaultData, re
 	if siteName == "" {
 		siteName = "Obsidianator"
 	}
-	fullTitle := html.EscapeString(note.Title + " — " + siteName)
+	fullTitle := html.EscapeString(note.Title + " - " + siteName)
 	page = titleTagRe.ReplaceAllLiteralString(page, "<title>"+fullTitle+"</title>")
 
 	desc := html.EscapeString(noteDescription(note))
@@ -337,7 +337,7 @@ func Feed(data *vault.VaultData, baseURL string) ([]byte, error) {
 		Channel: rssChannel{
 			Title:       siteName,
 			Link:        baseURL + "/",
-			Description: siteName + " — published notes",
+			Description: siteName + " - published notes",
 		},
 	}
 	for i := range notes {

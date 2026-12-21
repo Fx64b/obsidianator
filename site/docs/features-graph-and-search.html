@@ -5,11 +5,11 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Graph and Search — vault</title>
+    <title>Graph and Search - vault</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-    <script type="module" crossorigin src="./assets/index-CwxUWkwm.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/mermaid-DYCaRjof.js">
+    <script type="module" crossorigin src="./assets/index-Zf1KeCB0.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/mermaid-D0OZ64VF.js">
     <link rel="stylesheet" crossorigin href="./assets/index-DB7iE7BN.css">
       <meta name="description" content="Navigate large vaults with the interactive force-directed graph, local MiniGraph, and fuzzy Command Palette search operators." />
     <meta property="og:type" content="article" />
@@ -17,20 +17,20 @@
     <meta property="og:description" content="Navigate large vaults with the interactive force-directed graph, local MiniGraph, and fuzzy Command Palette search operators." />
     <meta property="og:site_name" content="vault" />
     <meta property="article:published_time" content="2026-12-16T00:00:00Z" />
-    <meta property="article:modified_time" content="2026-12-21T16:47:23Z" />
+    <meta property="article:modified_time" content="2026-12-21T16:58:12Z" />
   </head>
   <body>
     <div id="root" data-note-id="features-graph-and-search" data-routing="path"><article>
 <h1>Graph and Search</h1>
-<p>Every exported or served Obsidianator vault ships with client-side graph visualization and instant full-text search — no backend search index required.</p>
+<p>Every exported or served Obsidianator vault ships with client-side graph visualization and instant full-text search - no backend search index required.</p>
 <h2>Interactive Force Graph</h2>
 <p>Toggle the global graph at any time from the top bar or by pressing <code>Ctrl+G</code> (<code>⌘G</code> on macOS).</p>
 <ul>
-<li><strong>Degree-weighted nodes</strong> — well-connected hub notes appear larger based on total incoming and outgoing links: $v = 1 + 0.5 \cdot (\deg^+(n) + \deg^-(n))$.</li>
-<li><strong>Color modes</strong> — switch between coloring nodes by <strong>Folder</strong> or by <strong>Tag</strong>.</li>
-<li><strong>Orphans filter</strong> — isolate notes with zero links or backlinks to spot disconnected knowledge.</li>
-<li><strong>Time-lapse slider</strong> — scrub chronologically across note creation dates (<code>date</code> / <code>created</code> / <code>created_at</code> frontmatter or file mtime) to watch your vault grow over time.</li>
-<li><strong>Local MiniGraph</strong> — the right sidebar displays a focused 1-hop neighborhood graph around the currently open note alongside its Table of Contents, Backlinks, and Properties.</li>
+<li><strong>Degree-weighted nodes</strong> - well-connected hub notes appear larger based on total incoming and outgoing links: $v = 1 + 0.5 \cdot (\deg^+(n) + \deg^-(n))$.</li>
+<li><strong>Color modes</strong> - switch between coloring nodes by <strong>Folder</strong> or by <strong>Tag</strong>.</li>
+<li><strong>Orphans filter</strong> - isolate notes with zero links or backlinks to spot disconnected knowledge.</li>
+<li><strong>Time-lapse slider</strong> - scrub chronologically across note creation dates (<code>date</code> / <code>created</code> / <code>created_at</code> frontmatter or file mtime) to watch your vault grow over time.</li>
+<li><strong>Local MiniGraph</strong> - the right sidebar displays a focused 1-hop neighborhood graph around the currently open note alongside its Table of Contents, Backlinks, and Properties.</li>
 </ul>
 <h2>Command Search (<code>⌘K</code> / <code>Ctrl+K</code>)</h2>
 <p>Press <code>⌘K</code> (or <code>Ctrl+K</code>) to open the search palette. Queries combine fuzzy title/tag matching (powered by <code>fuse.js</code>) with full-text body matching and structured operators:</p>
@@ -72,7 +72,7 @@
 </table>
 <blockquote>
 <p>[!TIP] Chunked vault search
-When exporting with <code>--chunked</code> (see <a href="cli-reference-export-command.html">export Command</a>), full-text bodies are stored in <code>search-index.json</code> and fetched lazily the first time a visitor opens Command Search — keeping initial page load fast even on multi-thousand-note vaults.</p>
+When exporting with <code>--chunked</code> (see <a href="cli-reference-export-command.html">export Command</a>), full-text bodies are stored in <code>search-index.json</code> and fetched lazily the first time a visitor opens Command Search - keeping initial page load fast even on multi-thousand-note vaults.</p>
 </blockquote>
 <h2>Keyboard Shortcuts</h2>
 <table>

@@ -441,7 +441,7 @@ export function Sidebar({
 			{/* Footer */}
 			<div className="flex items-center justify-between border-t border-sidebar-border px-3 py-2">
 				<p className="text-[11px] text-muted-foreground/50">
-					{vault.notes.length} notes · {vault.tags.length} tags
+					{vault.notes.length} notes - {vault.tags.length} tags
 				</p>
 				<a
 					href="https://github.com/Fx64b/obsidianator"

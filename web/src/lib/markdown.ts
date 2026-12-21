@@ -279,7 +279,7 @@ export function preprocessContent(content: string, vault: VaultData): string {
 						.split("\n")
 						.map((line) => `> ${line}`)
 						.join("\n");
-					return `${quoted}\n> \n> — *${attribution}*\n`;
+					return `${quoted}\n> \n> \\- *${attribution}*\n`;
 				}
 			}
 		}

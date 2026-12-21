@@ -51,7 +51,7 @@ dist/
 
 ## 3. Common Next Workflows
 
-- **Publish only selected notes** — add `publish: true` to note frontmatter and pass `--published-only` (see [[Filtering and Scoping]]).
-- **Generate SEO metadata and RSS** — pass `--base-url https://notes.example.com --feed` (see [[Publishing and SEO]]).
-- **Share a private vault on a static host** — encrypt with `OBSIDIANATOR_PASSWORD` (see [[Password Protection]]).
-- **Optimize large vaults** — add `--chunked` to split note bodies into on-demand JSON chunks (see [[export Command]]).
+- **Publish only selected notes** - add `publish: true` to note frontmatter and pass `--published-only` (see [[Filtering and Scoping]]).
+- **Generate SEO metadata and RSS** - pass `--base-url https://notes.example.com --feed` (see [[Publishing and SEO]]).
+- **Share a private vault on a static host** - encrypt with `OBSIDIANATOR_PASSWORD` (see [[Password Protection]]).
+- **Optimize large vaults** - add `--chunked` to split note bodies into on-demand JSON chunks (see [[export Command]]).

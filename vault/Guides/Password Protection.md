@@ -31,7 +31,7 @@ Obsidianator uses the browser's built-in **Web Crypto API** (zero third-party cr
 
 - **Key derivation:** PBKDF2-HMAC-SHA256 with a fresh random 16-byte salt and `600,000` iterations (OWASP recommended baseline)
 - **Cipher:** AES-256-GCM with a fresh random 12-byte nonce and 128-bit authentication tag
-- **Envelope validation:** The frontend validates `kdf === "pbkdf2-sha256"` and bounds iteration counts (`10,000`–`5,000,000`) before invoking `crypto.subtle.deriveKey`
+- **Envelope validation:** The frontend validates `kdf === "pbkdf2-sha256"` and bounds iteration counts (`10,000`-`5,000,000`) before invoking `crypto.subtle.deriveKey`
 
 ```mermaid
 sequenceDiagram
@@ -50,7 +50,7 @@ sequenceDiagram
 > [!WARNING] What is (and is not) encrypted
 > - `vault-data.json` (all note bodies, titles, tags, frontmatter, graph edges, and canvases) is encrypted inside the JSON envelope.
 > - Because plaintext cannot exist on disk, `--password` disables pre-rendered `<note>.html` SEO pages, `sitemap.xml`, `feed.xml`, and `--chunked` mode.
-> - Binary attachment files copied under `files/` are **not** individually encrypted — avoid sensitive attachments if hosting publicly.
+> - Binary attachment files copied under `files/` are **not** individually encrypted - avoid sensitive attachments if hosting publicly.
 > - The password is never stored anywhere; if lost, the exported data cannot be recovered.
 
 See [[Security Model]] for the full browser and server threat model.

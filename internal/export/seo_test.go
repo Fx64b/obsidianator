@@ -61,7 +61,7 @@ func TestBuildNotePage(t *testing.T) {
 	page := string(BuildNotePage([]byte(testShell), &data.Notes[0], data, res, "https://example.com"))
 
 	t.Run("title is replaced and escaped", func(t *testing.T) {
-		if !strings.Contains(page, "<title>Welcome &lt;Home&gt; — My Vault</title>") {
+		if !strings.Contains(page, "<title>Welcome &lt;Home&gt; - My Vault</title>") {
 			t.Errorf("title not injected:\n%s", page)
 		}
 	})
@@ -122,7 +122,7 @@ func TestBuildNotePage(t *testing.T) {
 		if strings.Contains(p, "canonical") {
 			t.Error("canonical must be omitted without base URL")
 		}
-		if !strings.Contains(p, "<title>Second Note — My Vault</title>") {
+		if !strings.Contains(p, "<title>Second Note - My Vault</title>") {
 			t.Error("title still expected")
 		}
 	})

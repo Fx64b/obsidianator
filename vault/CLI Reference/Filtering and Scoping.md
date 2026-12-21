@@ -55,4 +55,4 @@ Whenever `--include` or `--published-only` is active, Obsidianator rebuilds the 
 | `.canvas` file nodes | File nodes pointing to excluded notes (and edges touching them) are stripped; empty canvases are dropped |
 
 > [!TIP] Preview before publishing
-> Run `obsidianator serve ./vault --published-only --watch` to inspect the exact graph, sidebar, and attachments a public export will produce — `/files/` enforces the same attachment allowlist in serve mode.
+> Run `obsidianator serve ./vault --published-only --watch` to inspect the exact graph, sidebar, and attachments a public export will produce - `/files/` enforces the same attachment allowlist in serve mode.
