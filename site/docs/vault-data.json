@@ -1,0 +1,1334 @@
+{
+  "name": "vault",
+  "appVersion": "0.2.2",
+  "notes": [
+    {
+      "id": "architecture-system-architecture",
+      "title": "System Architecture",
+      "aliases": [
+        "Architecture"
+      ],
+      "path": "Architecture/System Architecture.md",
+      "content": "---\ntitle: System Architecture\ndescription: Internal architecture of Obsidianator's Go vault parser, exporter, live-reload server, and embedded React SPA.\ndate: 2026-12-21\ntags:\n  - architecture\n  - internals\n  - go\n  - react\naliases:\n  - Architecture\ncategory: Architecture\n---\n\nObsidianator combines a fast, dependency-free **Go CLI** with an embedded **React 19 + Vite + Tailwind CSS v4** frontend. You can also explore this visually on the **Architecture Map** canvas in the sidebar.\n\n## High-Level Pipeline\n\n```mermaid\nflowchart TD\n    V[Obsidian Vault on Disk] --\u003e P[internal/vault Parser]\n    P --\u003e F[FilterVaultData \u0026 FilterPublished]\n    F --\u003e M{Mode}\n    M --\u003e|export| E[internal/export.Export]\n    M --\u003e|serve| S[internal/export.ServeInMemory]\n    E --\u003e D[Static dir: index.html, vault-data.json, *.html, files/]\n    S --\u003e H[HTTP Server: embed.FS + in-memory JSON + /files/ + SSE /reload]\n    D --\u003e SPA[Client-Side React SPA]\n    H --\u003e SPA\n```\n\n## Go Backend (`internal/`)\n\n### Vault Parser (`internal/vault/`)\nPure filesystem reader with no write side effects:\n- **Walk \u0026 parse** — reads `.md` notes, `.canvas` JSON documents, and recognized attachments while skipping hidden directories and out-of-vault symlinks.\n- **Stable note IDs** — `pathToID` converts relative paths into lowercase URL-safe slugs.\n- **3-tier wikilink resolution** — resolves `[[links]]` by exact title, case-insensitive title, then deterministic basename slug suffix (plus frontmatter aliases).\n- **4-pass folder tree** — discovers all ancestor directories, allocates folder nodes, assigns notes, and links parent ↔ child edges.\n- **Post-parse filtering** — `FilterVaultData` (`--include`) and `FilterPublished` (`--published-only`) reconstruct edges, backlinks, tags, folders, attachments, and canvas nodes so excluded content never leaks.\n\n### Exporter \u0026 HTTP Server (`internal/export/`)\n- **`Export`** — copies embedded `static/` assets, verified attachments, `vault-data.json` (plain, `--chunked`, or `--password` encrypted), and pre-rendered SEO files (`\u003cid\u003e.html`, `sitemap.xml`, `robots.txt`, `feed.xml`).\n- **`ServeInMemory`** — serves the embedded SPA and in-memory JSON without touching disk, proxies allowlisted vault attachments, and renders per-note HTML shells on the fly.\n- **Watcher \u0026 SSE broker** — a shared `fsnotify` loop (`watchVaultLoop`) debounces changes over `400ms` and broadcasts `\"reload\"` to connected browsers over `/reload`.\n\n## React Frontend (`web/src/`)\n\nOnce loaded, the SPA operates entirely client-side:\n- **`useVaultData`** fetches `./vault-data.json`, handles encrypted envelopes via `PasswordPrompt` + `decryptEnvelope`, and subscribes to `./reload` in watch mode.\n- **`useNoteContent`** transparently hydrates `./notes/\u003cid\u003e.json` chunks on demand when `chunked: true`.\n- **`MarkdownView`** runs Obsidian-specific preprocessing (transclusion, callouts, highlights, sub/sup, block anchors, custom checkboxes) before rendering via `react-markdown`, `rehype-sanitize`, KaTeX, `highlight.js`, `mermaid`, and `react-pdf`.\n- **`GraphView` \u0026 `CanvasView`** render interactive 2D force graphs and JSON Canvas spatial boards.\n- **Relative asset paths** (`base: \"./\"`) allow the exported bundle to be deployed at any root or subpath (such as `/docs/`).\n\n## Related\n\n- [[Welcome]] — documentation home\n- [[Security Model]] — security architecture and controls\n- [[Publishing and SEO]] — deploying exports in CI/CD\n",
+      "plainText": "Obsidianator combines a fast, dependency-free Go CLI with an embedded React 19 + Vite + Tailwind CSS v4 frontend. You can also explore this visually on the Architecture Map canvas in the sidebar.\n\nHigh-Level Pipeline\n\n \n\nGo Backend ( )\n\nVault Parser ( )\nPure filesystem reader with no write side effects:\n- Walk \u0026 parse — reads notes, JSON documents, and recognized attachments while skipping hidden directories and out-of-vault symlinks.\n- Stable note IDs — converts relative paths into lowercase URL-safe slugs.\n- 3-tier wikilink resolution — resolves by exact title, case-insensitive title, then deterministic basename slug suffix (plus frontmatter aliases).\n- 4-pass folder tree — discovers all ancestor directories, allocates folder nodes, assigns notes, and links parent ↔ child edges.\n- Post-parse filtering — ( ) and ( ) reconstruct edges, backlinks, tags, folders, attachments, and canvas nodes so excluded content never leaks.\n\nExporter \u0026 HTTP Server ( )\n- — copies embedded assets, verified attachments, (plain, , or encrypted), and pre-rendered SEO files ( , , , ).\n- — serves the embedded SPA and in-memory JSON without touching disk, proxies allowlisted vault attachments, and renders per-note HTML shells on the fly.\n- Watcher \u0026 SSE broker — a shared loop ( ) debounces changes over and broadcasts to connected browsers over .\n\nReact Frontend ( )\n\nOnce loaded, the SPA operates entirely client-side:\n- fetches , handles encrypted envelopes via + , and subscribes to in watch mode.\n- transparently hydrates chunks on demand when .\n- runs Obsidian-specific preprocessing (transclusion, callouts, highlights, sub/sup, block anchors, custom checkboxes) before rendering via , , KaTeX, , , and .\n- \u0026 render interactive 2D force graphs and JSON Canvas spatial boards.\n- Relative asset paths ( ) allow the exported bundle to be deployed at any root or subpath (such as ).\n\nRelated\n\n- Welcome — documentation home\n- Security Model — security architecture and controls\n- Publishing and SEO — deploying exports in CI/CD",
+      "tags": [
+        "architecture",
+        "internals",
+        "go",
+        "react"
+      ],
+      "links": [
+        "welcome",
+        "guides-security-model",
+        "guides-publishing-and-seo"
+      ],
+      "backlinks": [
+        "cli-reference-serve-command",
+        "guides-security-model",
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "Architecture"
+        ],
+        "category": "Architecture",
+        "date": "2026-12-21T00:00:00Z",
+        "description": "Internal architecture of Obsidianator's Go vault parser, exporter, live-reload server, and embedded React SPA.",
+        "tags": [
+          "architecture",
+          "internals",
+          "go",
+          "react"
+        ],
+        "title": "System Architecture"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "High-Level Pipeline",
+          "slug": "high-level-pipeline"
+        },
+        {
+          "level": 2,
+          "text": "Go Backend (`internal/`)",
+          "slug": "go-backend-internal"
+        },
+        {
+          "level": 3,
+          "text": "Vault Parser (`internal/vault/`)",
+          "slug": "vault-parser-internalvault"
+        },
+        {
+          "level": 3,
+          "text": "Exporter \u0026 HTTP Server (`internal/export/`)",
+          "slug": "exporter-http-server-internalexport"
+        },
+        {
+          "level": 2,
+          "text": "React Frontend (`web/src/`)",
+          "slug": "react-frontend-websrc"
+        },
+        {
+          "level": 2,
+          "text": "Related",
+          "slug": "related"
+        }
+      ],
+      "folder": "Architecture",
+      "modified": "2026-12-21T16:37:54Z",
+      "created": "2026-12-21T00:00:00Z"
+    },
+    {
+      "id": "cli-reference-filtering-and-scoping",
+      "title": "Filtering and Scoping",
+      "aliases": [
+        "Filtering",
+        "Published Only"
+      ],
+      "path": "CLI Reference/Filtering and Scoping.md",
+      "content": "---\ntitle: Filtering and Scoping\ndescription: Control exactly which notes, attachments, and canvases are exported or served using --include and --published-only.\ndate: 2026-12-14\ntags:\n  - cli\n  - publishing\n  - privacy\naliases:\n  - Filtering\n  - Published Only\ncategory: CLI Reference\n---\n\nMost Obsidian vaults mix private scratchpads with notes worth sharing. Obsidianator provides two composable filters that work identically in both [[serve Command|serve]] and [[export Command|export]] modes.\n\n## Path Filtering (`--include`)\n\nPass `--include` one or more times to restrict output to specific folders or files:\n\n```bash\nobsidianator export ./vault \\\n  --include \"Public\" \\\n  --include \"Projects/Obsidianator.md\" \\\n  --include \"Reading List\"\n```\n\nEach pattern matches if it equals a note's vault-relative path (with or without `.md`) or is a folder prefix. Attachments and `.canvas` files are filtered to the same scope.\n\n## Frontmatter Gate (`--published-only`)\n\nFollowing the Obsidian Publish convention, mark individual notes for publication in YAML frontmatter:\n\n```yaml\n---\ntitle: Public Architecture Notes\npublish: true\ntags:\n  - architecture\n---\n```\n\nBoolean `publish: true` as well as quoted string values `\"true\"` and `\"yes\"` are accepted. Any note without it is excluded.\n\n## Leak Prevention Guarantees\n\nWhenever `--include` or `--published-only` is active, Obsidianator rebuilds the entire graph from scratch so private data cannot leak indirectly:\n\n| Vault Element | Behavior When Excluded |\n| --- | --- |\n| Wikilinks \u0026 backlinks | Pruned if either endpoint is excluded |\n| Graph edges | Only edges between included notes survive |\n| Global tags \u0026 folders | Recomputed strictly from surviving notes |\n| Attachments | Under `--published-only`, only attachments referenced in published notes are exported or served |\n| `.canvas` file nodes | File nodes pointing to excluded notes (and edges touching them) are stripped; empty canvases are dropped |\n\n\u003e [!TIP] Preview before publishing\n\u003e Run `obsidianator serve ./vault --published-only --watch` to inspect the exact graph, sidebar, and attachments a public export will produce — `/files/` enforces the same attachment allowlist in serve mode.\n",
+      "plainText": "Most Obsidian vaults mix private scratchpads with notes worth sharing. Obsidianator provides two composable filters that work identically in both serve and export modes.\n\nPath Filtering ( )\n\nPass one or more times to restrict output to specific folders or files:\n\n \n\nEach pattern matches if it equals a note's vault-relative path (with or without ) or is a folder prefix. Attachments and files are filtered to the same scope.\n\nFrontmatter Gate ( )\n\nFollowing the Obsidian Publish convention, mark individual notes for publication in YAML frontmatter:\n\n \n\nBoolean as well as quoted string values and are accepted. Any note without it is excluded.\n\nLeak Prevention Guarantees\n\nWhenever or is active, Obsidianator rebuilds the entire graph from scratch so private data cannot leak indirectly:\n\n| Vault Element | Behavior When Excluded |\n| --- | --- |\n| Wikilinks \u0026 backlinks | Pruned if either endpoint is excluded |\n| Graph edges | Only edges between included notes survive |\n| Global tags \u0026 folders | Recomputed strictly from surviving notes |\n| Attachments | Under , only attachments referenced in published notes are exported or served |\n| file nodes | File nodes pointing to excluded notes (and edges touching them) are stripped; empty canvases are dropped |\n\n[!TIP] Preview before publishing\nRun to inspect the exact graph, sidebar, and attachments a public export will produce — enforces the same attachment allowlist in serve mode.",
+      "tags": [
+        "cli",
+        "publishing",
+        "privacy"
+      ],
+      "links": [
+        "cli-reference-serve-command",
+        "cli-reference-export-command"
+      ],
+      "backlinks": [
+        "cli-reference-export-command",
+        "cli-reference-serve-command",
+        "features-canvas-boards",
+        "getting-started-quick-start",
+        "guides-publishing-and-seo",
+        "guides-security-model",
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "Filtering",
+          "Published Only"
+        ],
+        "category": "CLI Reference",
+        "date": "2026-12-14T00:00:00Z",
+        "description": "Control exactly which notes, attachments, and canvases are exported or served using --include and --published-only.",
+        "tags": [
+          "cli",
+          "publishing",
+          "privacy"
+        ],
+        "title": "Filtering and Scoping"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Path Filtering (`--include`)",
+          "slug": "path-filtering-include"
+        },
+        {
+          "level": 2,
+          "text": "Frontmatter Gate (`--published-only`)",
+          "slug": "frontmatter-gate-published-only"
+        },
+        {
+          "level": 2,
+          "text": "Leak Prevention Guarantees",
+          "slug": "leak-prevention-guarantees"
+        }
+      ],
+      "folder": "CLI Reference",
+      "modified": "2026-12-21T16:37:18Z",
+      "created": "2026-12-14T00:00:00Z"
+    },
+    {
+      "id": "cli-reference-export-command",
+      "title": "export Command",
+      "aliases": [
+        "obsidianator export"
+      ],
+      "path": "CLI Reference/export Command.md",
+      "content": "---\ntitle: export Command\ndescription: Complete CLI reference for obsidianator export — static site generation, SEO, RSS feeds, chunked loading, and password encryption.\ndate: 2026-12-13\ntags:\n  - cli\n  - reference\n  - export\naliases:\n  - obsidianator export\ncommand: export\ncategory: CLI Reference\n---\n\nThe `export` command parses an Obsidian vault and writes a portable, self-contained static website to disk.\n\n```bash\nobsidianator export \u003cvault-path\u003e [flags]\n```\n\n## Flags\n\n| Flag | Short | Default | Description |\n| --- | --- | --- | --- |\n| `--output` | `-o` | `./dist` | Destination directory for exported files |\n| `--serve` | — | `false` | Serve the output directory after exporting |\n| `--watch` | `-w` | `false` | Watch the vault, re-export on changes, and serve with live reload |\n| `--host` | — | `127.0.0.1` | Bind address (used with `--serve` or `--watch`) |\n| `--port` | — | `3000` | Port to serve on (used with `--serve` or `--watch`) |\n| `--include` | — | `[]` | Include only specific files or folders (repeatable) |\n| `--published-only` | — | `false` | Export only notes with `publish: true` frontmatter |\n| `--base-url` | — | `\"\"` | Absolute `http://` or `https://` URL for canonical tags, `sitemap.xml`, and `robots.txt` |\n| `--feed` | — | `false` | Generate an RSS 2.0 `feed.xml` of the 20 most recently created notes (requires `--base-url`) |\n| `--chunked` | — | `false` | Split `vault-data.json` into a lightweight metadata index + `notes/\u003cid\u003e.json` + `search-index.json` |\n| `--password` | — | `\"\"` | Encrypt `vault-data.json` with AES-256-GCM; also reads `OBSIDIANATOR_PASSWORD` |\n\n## Flag Rules \u0026 Combinations\n\n- `--feed` requires `--base-url` because RSS entries need absolute item URLs.\n- `--base-url` must begin with `http://` or `https://` and contain no whitespace.\n- `--password` (or `OBSIDIANATOR_PASSWORD`) **cannot** be combined with `--chunked`, `--base-url`, or `--feed` — pre-rendered SEO pages and chunk indexes would leak plaintext.\n\n## Common Examples\n\n```bash\n# Public digital garden with SEO, sitemap, robots.txt, and RSS feed\nobsidianator export ./vault -o ./dist \\\n  --published-only \\\n  --base-url https://notes.example.com \\\n  --feed\n\n# Large vault (1,000+ notes) with lazy on-demand note chunks\nobsidianator export ./vault -o ./dist --chunked\n\n# Private password-protected static export (avoids password in process argv)\nOBSIDIANATOR_PASSWORD=\"correct horse battery staple\" \\\n  obsidianator export ./vault -o ./dist\n```\n\n\u003e [!INFO]- What happens in `--chunked` mode?\n\u003e In `--chunked` mode, `vault-data.json` sets `\"chunked\": true` and omits every note's `content` and `plainText`. The sidebar, graph, canvases, and title search become interactive immediately. Opening a note fetches `./notes/\u003cid\u003e.json` (and prefetches linked notes for instant hover previews), while opening Command Search (`⌘K`) lazily loads `./search-index.json`.\n\n## Related\n\n- [[serve Command]] — zero-disk in-memory preview\n- [[Filtering and Scoping]] — `--include` and `--published-only`\n- [[Publishing and SEO]] — deploying exports to Vercel, GitHub Pages, or Netlify\n- [[Password Protection]] — client-side vault encryption\n",
+      "plainText": "The command parses an Obsidian vault and writes a portable, self-contained static website to disk.\n\n \n\nFlags\n\n| Flag | Short | Default | Description |\n| --- | --- | --- | --- |\n| | | | Destination directory for exported files |\n| | — | | Serve the output directory after exporting |\n| | | | Watch the vault, re-export on changes, and serve with live reload |\n| | — | | Bind address (used with or ) |\n| | — | | Port to serve on (used with or ) |\n| | — | | Include only specific files or folders (repeatable) |\n| | — | | Export only notes with frontmatter |\n| | — | | Absolute or URL for canonical tags, , and |\n| | — | | Generate an RSS 2.0 of the 20 most recently created notes (requires ) |\n| | — | | Split into a lightweight metadata index + + |\n| | — | | Encrypt with AES-256-GCM; also reads |\n\nFlag Rules \u0026 Combinations\n\n- requires because RSS entries need absolute item URLs.\n- must begin with or and contain no whitespace.\n- (or ) cannot be combined with , , or — pre-rendered SEO pages and chunk indexes would leak plaintext.\n\nCommon Examples\n\n \n\n[!INFO]- What happens in mode?\nIn mode, sets and omits every note's and . The sidebar, graph, canvases, and title search become interactive immediately. Opening a note fetches (and prefetches linked notes for instant hover previews), while opening Command Search ( ) lazily loads .\n\nRelated\n\n- serve Command — zero-disk in-memory preview\n- Filtering and Scoping — and \n- Publishing and SEO — deploying exports to Vercel, GitHub Pages, or Netlify\n- Password Protection — client-side vault encryption",
+      "tags": [
+        "cli",
+        "reference",
+        "export"
+      ],
+      "links": [
+        "cli-reference-serve-command",
+        "cli-reference-filtering-and-scoping",
+        "guides-publishing-and-seo",
+        "guides-password-protection"
+      ],
+      "backlinks": [
+        "cli-reference-filtering-and-scoping",
+        "cli-reference-serve-command",
+        "features-graph-and-search",
+        "features-obsidian-syntax-support",
+        "getting-started-quick-start",
+        "guides-publishing-and-seo",
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "obsidianator export"
+        ],
+        "category": "CLI Reference",
+        "command": "export",
+        "date": "2026-12-13T00:00:00Z",
+        "description": "Complete CLI reference for obsidianator export — static site generation, SEO, RSS feeds, chunked loading, and password encryption.",
+        "tags": [
+          "cli",
+          "reference",
+          "export"
+        ],
+        "title": "export Command"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Flags",
+          "slug": "flags"
+        },
+        {
+          "level": 2,
+          "text": "Flag Rules \u0026 Combinations",
+          "slug": "flag-rules-combinations"
+        },
+        {
+          "level": 2,
+          "text": "Common Examples",
+          "slug": "common-examples"
+        },
+        {
+          "level": 2,
+          "text": "Related",
+          "slug": "related"
+        }
+      ],
+      "folder": "CLI Reference",
+      "modified": "2026-12-21T16:37:09Z",
+      "created": "2026-12-13T00:00:00Z"
+    },
+    {
+      "id": "cli-reference-serve-command",
+      "title": "serve Command",
+      "aliases": [
+        "obsidianator serve"
+      ],
+      "path": "CLI Reference/serve Command.md",
+      "content": "---\ntitle: serve Command\ndescription: Complete CLI reference for obsidianator serve — in-memory vault preview with SSE live reload.\ndate: 2026-12-12\ntags:\n  - cli\n  - reference\n  - live-reload\naliases:\n  - obsidianator serve\ncommand: serve\ncategory: CLI Reference\n---\n\nThe `serve` command parses an Obsidian vault into memory and serves it over HTTP without writing any files to disk.\n\n```bash\nobsidianator serve \u003cvault-path\u003e [flags]\n```\n\n## Flags\n\n| Flag | Short | Default | Description |\n| --- | --- | --- | --- |\n| `--host` | — | `127.0.0.1` | Address to bind to (pass `0.0.0.0` to expose on LAN) |\n| `--port` | — | `3000` | Port to listen on |\n| `--watch` | `-w` | `false` | Watch vault files and live-reload connected browsers via SSE |\n| `--include` | — | `[]` | Restrict to specific folders or files (repeatable) |\n| `--published-only` | — | `false` | Serve only notes with `publish: true` frontmatter |\n\n## How In-Memory Serving Works\n\n1. Embedded frontend assets (`index.html`, JS, CSS, fonts) are served directly from Go's `embed.FS`.\n2. `/vault-data.json` is serialized in memory and served with `Cache-Control: no-store`.\n3. Per-note path routes (`/\u003cnote-id\u003e.html`) are rendered on the fly so path-based navigation matches a static export.\n4. Attachments under `/files/` are proxied from disk **only** if they belong to the active parsed/filtered attachment allowlist, contain no hidden dot-segments (such as `.trash` or `.obsidian`), resolve inside the vault after symlink evaluation, and carry an allowlisted extension.\n\n## Live Reload (`--watch`)\n\nPassing `-w` / `--watch` starts an `fsnotify` watcher over all non-hidden vault directories (dynamically watching newly created subdirectories as well). File changes are debounced over `400ms`, re-parsed atomically, and broadcast over `/reload` via Server-Sent Events (capped at 100 concurrent subscribers).\n\n```bash\n# Preview only notes marked publish: true with automatic reload\nobsidianator serve ./my-vault --published-only --watch --port 8080\n```\n\n\u003e [!WARNING] Exposing on your local network\n\u003e By default, Obsidianator binds strictly to `127.0.0.1` and enforces `Host` header validation to prevent DNS rebinding (see [[Security Model]]). Passing `--host 0.0.0.0` makes the entire vault reachable from any device on the network **without authentication** — only use it on trusted networks.\n\n## Related\n\n- [[export Command]] — generate static HTML and JSON artifacts on disk\n- [[Filtering and Scoping]] — combine `--include` and `--published-only`\n- [[System Architecture]] — details on the SSE broker and `liveVault` state\n",
+      "plainText": "The command parses an Obsidian vault into memory and serves it over HTTP without writing any files to disk.\n\n \n\nFlags\n\n| Flag | Short | Default | Description |\n| --- | --- | --- | --- |\n| | — | | Address to bind to (pass to expose on LAN) |\n| | — | | Port to listen on |\n| | | | Watch vault files and live-reload connected browsers via SSE |\n| | — | | Restrict to specific folders or files (repeatable) |\n| | — | | Serve only notes with frontmatter |\n\nHow In-Memory Serving Works\n\n1. Embedded frontend assets ( , JS, CSS, fonts) are served directly from Go's .\n2. is serialized in memory and served with .\n3. Per-note path routes ( ) are rendered on the fly so path-based navigation matches a static export.\n4. Attachments under are proxied from disk only if they belong to the active parsed/filtered attachment allowlist, contain no hidden dot-segments (such as or ), resolve inside the vault after symlink evaluation, and carry an allowlisted extension.\n\nLive Reload ( )\n\nPassing / starts an watcher over all non-hidden vault directories (dynamically watching newly created subdirectories as well). File changes are debounced over , re-parsed atomically, and broadcast over via Server-Sent Events (capped at 100 concurrent subscribers).\n\n \n\n[!WARNING] Exposing on your local network\nBy default, Obsidianator binds strictly to and enforces header validation to prevent DNS rebinding (see Security Model). Passing makes the entire vault reachable from any device on the network without authentication — only use it on trusted networks.\n\nRelated\n\n- export Command — generate static HTML and JSON artifacts on disk\n- Filtering and Scoping — combine and \n- System Architecture — details on the SSE broker and state",
+      "tags": [
+        "cli",
+        "reference",
+        "live-reload"
+      ],
+      "links": [
+        "guides-security-model",
+        "cli-reference-export-command",
+        "cli-reference-filtering-and-scoping",
+        "architecture-system-architecture"
+      ],
+      "backlinks": [
+        "cli-reference-filtering-and-scoping",
+        "cli-reference-export-command",
+        "features-obsidian-syntax-support",
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "obsidianator serve"
+        ],
+        "category": "CLI Reference",
+        "command": "serve",
+        "date": "2026-12-12T00:00:00Z",
+        "description": "Complete CLI reference for obsidianator serve — in-memory vault preview with SSE live reload.",
+        "tags": [
+          "cli",
+          "reference",
+          "live-reload"
+        ],
+        "title": "serve Command"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Flags",
+          "slug": "flags"
+        },
+        {
+          "level": 2,
+          "text": "How In-Memory Serving Works",
+          "slug": "how-in-memory-serving-works"
+        },
+        {
+          "level": 2,
+          "text": "Live Reload (`--watch`)",
+          "slug": "live-reload-watch"
+        },
+        {
+          "level": 2,
+          "text": "Related",
+          "slug": "related"
+        }
+      ],
+      "folder": "CLI Reference",
+      "modified": "2026-12-21T16:37:05Z",
+      "created": "2026-12-12T00:00:00Z"
+    },
+    {
+      "id": "features-canvas-boards",
+      "title": "Canvas Boards",
+      "aliases": [
+        "JSON Canvas",
+        "Canvas"
+      ],
+      "path": "Features/Canvas Boards.md",
+      "content": "---\ntitle: Canvas Boards\ndescription: Render Obsidian .canvas files (JSON Canvas spec) as interactive pan-and-zoom spatial boards.\ndate: 2026-12-17\ntags:\n  - features\n  - canvas\naliases:\n  - JSON Canvas\n  - Canvas\ncategory: Features\n---\n\nObsidianator natively parses `.canvas` files following the open [JSON Canvas](https://jsoncanvas.org) specification and renders them as interactive spatial boards.\n\n\u003e [!TIP] Try it right now\n\u003e Open **Architecture Map** in the **Canvases** section at the top of the left sidebar to explore a live canvas board built for this documentation vault. Drag the background to pan, scroll to zoom, and click any note card to jump straight to that page.\n\n## Supported Node \u0026 Edge Types\n\n| Element | Rendering Behavior |\n| --- | --- |\n| **Text nodes** | Rendered as sanitized Markdown with working `[[Wikilinks]]` |\n| **File nodes (`.md`)** | Resolved to internal note IDs with title, excerpt preview, and click-to-navigate |\n| **File nodes (images)** | Displayed directly from vault attachments (`./files/...`) |\n| **Link nodes** | Rendered as external cards (`http://` and `https://` URLs only; unsafe schemes are blocked) |\n| **Groups** | Tinted containers with label badges positioned behind cards |\n| **Edges** | Smooth cubic Bezier curves with side auto-inference, arrowheads, preset/hex colors, and labels |\n\n## Privacy \u0026 Filtering on Canvases\n\nWhen you export or serve with `--include` or `--published-only` (see [[Filtering and Scoping]]), Obsidianator strips any canvas file node whose target note was excluded — along with every edge connected to it — so private note paths and titles never leak through a canvas board.\n\n## Security Hardening\n\n- Only Obsidian preset digits (`\"1\"`–`\"6\"`) and valid hex colors (`#RGB`, `#RRGGBB`, `#RRGGBBAA`) are accepted for node/edge styling.\n- Link cards validate URLs via `http:` / `https:` allowlisting, rendering non-HTTP URLs as inert text rather than clickable anchors (see [[Security Model]]).\n",
+      "plainText": "Obsidianator natively parses files following the open JSON Canvas specification and renders them as interactive spatial boards.\n\n[!TIP] Try it right now\nOpen Architecture Map in the Canvases section at the top of the left sidebar to explore a live canvas board built for this documentation vault. Drag the background to pan, scroll to zoom, and click any note card to jump straight to that page.\n\nSupported Node \u0026 Edge Types\n\n| Element | Rendering Behavior |\n| --- | --- |\n| Text nodes | Rendered as sanitized Markdown with working |\n| File nodes ( ) | Resolved to internal note IDs with title, excerpt preview, and click-to-navigate |\n| File nodes (images) | Displayed directly from vault attachments ( ) |\n| Link nodes | Rendered as external cards ( and URLs only; unsafe schemes are blocked) |\n| Groups | Tinted containers with label badges positioned behind cards |\n| Edges | Smooth cubic Bezier curves with side auto-inference, arrowheads, preset/hex colors, and labels |\n\nPrivacy \u0026 Filtering on Canvases\n\nWhen you export or serve with or (see Filtering and Scoping), Obsidianator strips any canvas file node whose target note was excluded — along with every edge connected to it — so private note paths and titles never leak through a canvas board.\n\nSecurity Hardening\n\n- Only Obsidian preset digits ( – ) and valid hex colors ( , , ) are accepted for node/edge styling.\n- Link cards validate URLs via / allowlisting, rendering non-HTTP URLs as inert text rather than clickable anchors (see Security Model).",
+      "tags": [
+        "features",
+        "canvas"
+      ],
+      "links": [
+        "cli-reference-filtering-and-scoping",
+        "guides-security-model"
+      ],
+      "backlinks": [
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "JSON Canvas",
+          "Canvas"
+        ],
+        "category": "Features",
+        "date": "2026-12-17T00:00:00Z",
+        "description": "Render Obsidian .canvas files (JSON Canvas spec) as interactive pan-and-zoom spatial boards.",
+        "tags": [
+          "features",
+          "canvas"
+        ],
+        "title": "Canvas Boards"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Supported Node \u0026 Edge Types",
+          "slug": "supported-node-edge-types"
+        },
+        {
+          "level": 2,
+          "text": "Privacy \u0026 Filtering on Canvases",
+          "slug": "privacy-filtering-on-canvases"
+        },
+        {
+          "level": 2,
+          "text": "Security Hardening",
+          "slug": "security-hardening"
+        }
+      ],
+      "folder": "Features",
+      "modified": "2026-12-21T16:37:27Z",
+      "created": "2026-12-17T00:00:00Z"
+    },
+    {
+      "id": "features-graph-and-search",
+      "title": "Graph and Search",
+      "aliases": [
+        "Graph View",
+        "Search"
+      ],
+      "path": "Features/Graph and Search.md",
+      "content": "---\ntitle: Graph and Search\ndescription: Navigate large vaults with the interactive force-directed graph, local MiniGraph, and fuzzy Command Palette search operators.\ndate: 2026-12-16\ntags:\n  - features\n  - graph\n  - search\naliases:\n  - Graph View\n  - Search\ncategory: Features\n---\n\nEvery exported or served Obsidianator vault ships with client-side graph visualization and instant full-text search — no backend search index required.\n\n## Interactive Force Graph\n\nToggle the global graph at any time from the top bar or by pressing `Ctrl+G` (`⌘G` on macOS).\n\n- **Degree-weighted nodes** — well-connected hub notes appear larger based on total incoming and outgoing links: $v = 1 + 0.5 \\cdot (\\deg^+(n) + \\deg^-(n))$.\n- **Color modes** — switch between coloring nodes by **Folder** or by **Tag**.\n- **Orphans filter** — isolate notes with zero links or backlinks to spot disconnected knowledge.\n- **Time-lapse slider** — scrub chronologically across note creation dates (`date` / `created` / `created_at` frontmatter or file mtime) to watch your vault grow over time.\n- **Local MiniGraph** — the right sidebar displays a focused 1-hop neighborhood graph around the currently open note alongside its Table of Contents, Backlinks, and Properties.\n\n## Command Search (`⌘K` / `Ctrl+K`)\n\nPress `⌘K` (or `Ctrl+K`) to open the search palette. Queries combine fuzzy title/tag matching (powered by `fuse.js`) with full-text body matching and structured operators:\n\n| Operator | Example | Matches |\n| --- | --- | --- |\n| `tag:` / `#` | `tag:cli` or `#security` | Notes carrying that tag (or nested subtag) |\n| `path:` | `path:\"CLI Reference\"` | Notes whose vault path contains the phrase |\n| `title:` | `title:export` | Notes whose title matches |\n| `line:` | `line:PBKDF2` | Notes whose plain text contains the substring |\n| Free text | `tag:guides vercel` | Combines structured filters with fuzzy + full-text ranking |\n\n\u003e [!TIP] Chunked vault search\n\u003e When exporting with `--chunked` (see [[export Command]]), full-text bodies are stored in `search-index.json` and fetched lazily the first time a visitor opens Command Search — keeping initial page load fast even on multi-thousand-note vaults.\n\n## Keyboard Shortcuts\n\n| Shortcut | Action |\n| --- | --- |\n| `⌘K` / `Ctrl+K` | Open Command Search |\n| `⌘G` / `Ctrl+G` | Toggle Notes / Graph view |\n| `Alt+←` / `Alt+→` | Navigate in-app history back / forward |\n| `↑` / `↓` / `Enter` | Navigate and open search results |\n| `Esc` | Close dialogs or image lightbox |\n",
+      "plainText": "Every exported or served Obsidianator vault ships with client-side graph visualization and instant full-text search — no backend search index required.\n\nInteractive Force Graph\n\nToggle the global graph at any time from the top bar or by pressing ( on macOS).\n\n- Degree-weighted nodes — well-connected hub notes appear larger based on total incoming and outgoing links: $v = 1 + 0.5 \\cdot (\\deg^+(n) + \\deg^-(n))$.\n- Color modes — switch between coloring nodes by Folder or by Tag.\n- Orphans filter — isolate notes with zero links or backlinks to spot disconnected knowledge.\n- Time-lapse slider — scrub chronologically across note creation dates ( / / frontmatter or file mtime) to watch your vault grow over time.\n- Local MiniGraph — the right sidebar displays a focused 1-hop neighborhood graph around the currently open note alongside its Table of Contents, Backlinks, and Properties.\n\nCommand Search ( / )\n\nPress (or ) to open the search palette. Queries combine fuzzy title/tag matching (powered by ) with full-text body matching and structured operators:\n\n| Operator | Example | Matches |\n| --- | --- | --- |\n| / | or | Notes carrying that tag (or nested subtag) |\n| | | Notes whose vault path contains the phrase |\n| | | Notes whose title matches |\n| | | Notes whose plain text contains the substring |\n| Free text | | Combines structured filters with fuzzy + full-text ranking |\n\n[!TIP] Chunked vault search\nWhen exporting with (see export Command), full-text bodies are stored in and fetched lazily the first time a visitor opens Command Search — keeping initial page load fast even on multi-thousand-note vaults.\n\nKeyboard Shortcuts\n\n| Shortcut | Action |\n| --- | --- |\n| / | Open Command Search |\n| / | Toggle Notes / Graph view |\n| / | Navigate in-app history back / forward |\n| / / | Navigate and open search results |\n| | Close dialogs or image lightbox |",
+      "tags": [
+        "features",
+        "graph",
+        "search"
+      ],
+      "links": [
+        "cli-reference-export-command"
+      ],
+      "backlinks": [
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "Graph View",
+          "Search"
+        ],
+        "category": "Features",
+        "date": "2026-12-16T00:00:00Z",
+        "description": "Navigate large vaults with the interactive force-directed graph, local MiniGraph, and fuzzy Command Palette search operators.",
+        "tags": [
+          "features",
+          "graph",
+          "search"
+        ],
+        "title": "Graph and Search"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Interactive Force Graph",
+          "slug": "interactive-force-graph"
+        },
+        {
+          "level": 2,
+          "text": "Command Search (`⌘K` / `Ctrl+K`)",
+          "slug": "command-search-k-ctrlk"
+        },
+        {
+          "level": 2,
+          "text": "Keyboard Shortcuts",
+          "slug": "keyboard-shortcuts"
+        }
+      ],
+      "folder": "Features",
+      "modified": "2026-12-21T16:37:26Z",
+      "created": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "features-obsidian-syntax-support",
+      "title": "Obsidian Syntax Support",
+      "aliases": [
+        "Syntax Support",
+        "Markdown Features"
+      ],
+      "path": "Features/Obsidian Syntax Support.md",
+      "content": "---\ntitle: Obsidian Syntax Support\ndescription: Complete overview of Markdown, Obsidian-flavored syntax, callouts, transclusion, math, Mermaid diagrams, and embeds supported by Obsidianator.\ndate: 2026-12-15\ntags:\n  - features\n  - markdown\n  - syntax\naliases:\n  - Syntax Support\n  - Markdown Features\ncategory: Features\n---\n\nObsidianator renders GitHub Flavored Markdown alongside Obsidian's native syntax extensions — preprocessed safely through `rehype-raw` → `rehype-sanitize` → KaTeX → `highlight.js`.\n\n## Wikilinks \u0026 Hover Previews\n\nLinks resolve through a 4-tier lookup: **exact title** → **case-insensitive title** → **frontmatter alias** → **basename slug suffix**. Hover any wikilink below to see its live preview card:\n\n- Standard link: [[Quick Start]]\n- Aliased link via frontmatter: [[Install]] or custom label [[export Command|the export CLI]]\n- Section anchor link: [[serve Command#Live Reload (--watch)|Live Reload section]]\n- Block reference link: [[Quick Start#^quickstart-commands|Export command snippet]]\n\n## Transclusion (Full, Heading, and Block Embeds)\n\nUse `![[Note]]`, `![[Note#Heading]]`, or `![[Note#^block-id]]` to transclude content inline. Here is a live block transclusion pulled directly from [[Quick Start]]:\n\n![[Quick Start#^quickstart-commands]]\n\n## Callouts \u0026 Admonitions\n\nStandard Obsidian callouts (`NOTE`, `INFO`, `TIP`, `HINT`, `SUCCESS`, `WARNING`, `DANGER`, `ERROR`, `BUG`, `EXAMPLE`, `QUOTE`) and legacy `ad-*` code-fence admonitions are supported, including collapsible blocks with `-`:\n\n\u003e [!TIP]- Click to expand: How callouts are parsed\n\u003e Callout headers (`\u003e [!TYPE]`) are converted to sanitized sentinel elements during preprocessing and rendered as styled, accessible React callout cards with icons and optional collapse toggles.\n\n## Inline Formatting, Footnotes \u0026 Custom Checkboxes\n\nObsidianator supports ==highlighted text==, superscripts like 2^10^, subscripts like H~2~O, and footnotes[^1]. Custom Obsidian task statuses also render with dedicated visual markers:\n\n- [x] Core Markdown \u0026 GFM tables\n- [/] Live-reloading local server (`--watch`)\n- [!] Host-header DNS-rebinding guard\n- [*] Client-side AES-256-GCM encryption\n- [?] Optional `--chunked` lazy loading for large vaults\n- [\u003e] Pre-rendered HTML pages for search crawlers\n- [-] External runtime dependencies (none required)\n\n[^1]: Footnote references keep their back-navigation IDs so clicking the return arrow scrolls smoothly back to the paragraph.\n\n## Math (KaTeX)\n\nInline expressions like $O(|V| + |E|)$ and display equations render natively via KaTeX:\n\n$$\n\\text{DK} = \\text{PBKDF2}\\bigl(\\text{HMAC-SHA256},\\; P,\\; S,\\; c = 600\\,000,\\; dkLen = 32\\bigr)\n$$\n\n## Mermaid Diagrams\n\nFenced `mermaid` blocks render client-side with `securityLevel: \"strict\"` and automatically adapt to light and dark mode:\n\n```mermaid\nflowchart LR\n    A[Vault .md \u0026 .canvas] --\u003e B[Go Parser]\n    B --\u003e C{Filter \u0026 Gate}\n    C --\u003e|--include / publish| D[VaultData JSON]\n    D --\u003e E[Static Export]\n    D --\u003e F[In-Memory Server]\n```\n\n## Media \u0026 PDF Embeds\n\n- **Images** (`png`, `jpg`, `gif`, `svg`, `webp`, `avif`) support Obsidian size modifiers (`![[diagram.png|480]]`) and open in a full-screen lightbox on click.\n- **PDFs** (`![[manual.pdf]]`) render inline with page navigation using a locally bundled `pdfjs-dist` worker — no external CDN requests.\n- **Code blocks** render with `highlight.js` theme switching (GitHub Light / GitHub Dark) and a one-click copy button.\n",
+      "plainText": "Obsidianator renders GitHub Flavored Markdown alongside Obsidian's native syntax extensions — preprocessed safely through → → KaTeX → .\n\nWikilinks \u0026 Hover Previews\n\nLinks resolve through a 4-tier lookup: exact title → case-insensitive title → frontmatter alias → basename slug suffix. Hover any wikilink below to see its live preview card:\n\n- Standard link: Quick Start\n- Aliased link via frontmatter: Install or custom label the export CLI\n- Section anchor link: Live Reload section\n- Block reference link: Export command snippet\n\nTransclusion (Full, Heading, and Block Embeds)\n\nUse , , or to transclude content inline. Here is a live block transclusion pulled directly from Quick Start:\n\n!Quick Start#^quickstart-commands\n\nCallouts \u0026 Admonitions\n\nStandard Obsidian callouts ( , , , , , , , , , , ) and legacy code-fence admonitions are supported, including collapsible blocks with :\n\n[!TIP]- Click to expand: How callouts are parsed\nCallout headers ( ) are converted to sanitized sentinel elements during preprocessing and rendered as styled, accessible React callout cards with icons and optional collapse toggles.\n\nInline Formatting, Footnotes \u0026 Custom Checkboxes\n\nObsidianator supports ==highlighted text==, superscripts like 2^10^, subscripts like H~2~O, and footnotes[^1]. Custom Obsidian task statuses also render with dedicated visual markers:\n\n- [x] Core Markdown \u0026 GFM tables\n- [/] Live-reloading local server ( )\n- [!] Host-header DNS-rebinding guard\n- [*] Client-side AES-256-GCM encryption\n- [?] Optional lazy loading for large vaults\n- [\u003e] Pre-rendered HTML pages for search crawlers\n- [-] External runtime dependencies (none required)\n\n[^1]: Footnote references keep their back-navigation IDs so clicking the return arrow scrolls smoothly back to the paragraph.\n\nMath (KaTeX)\n\nInline expressions like $O(|V| + |E|)$ and display equations render natively via KaTeX:\n\n$$\n\\text{DK} = \\text{PBKDF2}\\bigl(\\text{HMAC-SHA256},\\; P,\\; S,\\; c = 600\\,000,\\; dkLen = 32\\bigr)\n$$\n\nMermaid Diagrams\n\nFenced blocks render client-side with and automatically adapt to light and dark mode:\n\n \n\nMedia \u0026 PDF Embeds\n\n- Images ( , , , , , ) support Obsidian size modifiers ( ) and open in a full-screen lightbox on click.\n- PDFs ( ) render inline with page navigation using a locally bundled worker — no external CDN requests.\n- Code blocks render with theme switching (GitHub Light / GitHub Dark) and a one-click copy button.",
+      "tags": [
+        "features",
+        "markdown",
+        "syntax"
+      ],
+      "links": [
+        "getting-started-quick-start",
+        "getting-started-installation",
+        "cli-reference-export-command",
+        "cli-reference-serve-command"
+      ],
+      "backlinks": [
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "Syntax Support",
+          "Markdown Features"
+        ],
+        "category": "Features",
+        "date": "2026-12-15T00:00:00Z",
+        "description": "Complete overview of Markdown, Obsidian-flavored syntax, callouts, transclusion, math, Mermaid diagrams, and embeds supported by Obsidianator.",
+        "tags": [
+          "features",
+          "markdown",
+          "syntax"
+        ],
+        "title": "Obsidian Syntax Support"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Wikilinks \u0026 Hover Previews",
+          "slug": "wikilinks-hover-previews"
+        },
+        {
+          "level": 2,
+          "text": "Transclusion (Full, Heading, and Block Embeds)",
+          "slug": "transclusion-full-heading-and-block-embeds"
+        },
+        {
+          "level": 2,
+          "text": "Callouts \u0026 Admonitions",
+          "slug": "callouts-admonitions"
+        },
+        {
+          "level": 2,
+          "text": "Inline Formatting, Footnotes \u0026 Custom Checkboxes",
+          "slug": "inline-formatting-footnotes-custom-checkboxes"
+        },
+        {
+          "level": 2,
+          "text": "Math (KaTeX)",
+          "slug": "math-katex"
+        },
+        {
+          "level": 2,
+          "text": "Mermaid Diagrams",
+          "slug": "mermaid-diagrams"
+        },
+        {
+          "level": 2,
+          "text": "Media \u0026 PDF Embeds",
+          "slug": "media-pdf-embeds"
+        }
+      ],
+      "folder": "Features",
+      "modified": "2026-12-21T16:37:23Z",
+      "created": "2026-12-15T00:00:00Z"
+    },
+    {
+      "id": "getting-started-installation",
+      "title": "Installation",
+      "aliases": [
+        "Install"
+      ],
+      "path": "Getting Started/Installation.md",
+      "content": "---\ntitle: Installation\ndescription: How to install Obsidianator from prebuilt GitHub release binaries or build from source.\ndate: 2026-12-10\ntags:\n  - getting-started\n  - install\naliases:\n  - Install\ncategory: Getting Started\n---\n\nObsidianator ships as a single self-contained binary with the web frontend embedded inside it. You can download a prebuilt binary from [GitHub Releases](https://github.com/Fx64b/obsidianator/releases/latest) or build it from source.\n\n## Prebuilt Binaries\n\nEvery release publishes stripped binaries for the four major desktop/server targets:\n\n| Platform | Architecture | Binary |\n| --- | --- | --- |\n| Linux | `amd64` | `obsidianator-linux-amd64` |\n| macOS (Apple Silicon) | `arm64` | `obsidianator-darwin-arm64` |\n| macOS (Intel) | `amd64` | `obsidianator-darwin-amd64` |\n| Windows | `amd64` | `obsidianator-windows-amd64.exe` |\n\nOn macOS and Linux, make the binary executable and place it on your `PATH`:\n\n```bash\nchmod +x obsidianator-darwin-arm64\nsudo mv obsidianator-darwin-arm64 /usr/local/bin/obsidianator\nobsidianator --version\n```\n\n\u003e [!TIP] Zero runtime dependencies\n\u003e Once installed, Obsidianator does **not** require Node.js, pnpm, or a separate asset folder at runtime. The compiled SPA lives inside the binary itself.\n\n## Building from Source\n\nBuilding from source requires **Go 1.26+**, **Node.js 22+**, and **pnpm 10+**:\n\n```bash\ngit clone https://github.com/Fx64b/obsidianator.git\ncd obsidianator\nmake all      # builds web/ into static/, then compiles the Go binary\nmake install  # installs obsidianator into $GOPATH/bin\n```\n\nIf you only need to cross-compile release artifacts for all platforms:\n\n```bash\nmake release  # outputs stripped binaries to ./release/\n```\n\n## Next Steps\n\nOnce `obsidianator --version` prints the installed version, head to [[Quick Start]] to preview your vault locally or export your first static site.\n",
+      "plainText": "Obsidianator ships as a single self-contained binary with the web frontend embedded inside it. You can download a prebuilt binary from GitHub Releases or build it from source.\n\nPrebuilt Binaries\n\nEvery release publishes stripped binaries for the four major desktop/server targets:\n\n| Platform | Architecture | Binary |\n| --- | --- | --- |\n| Linux | | |\n| macOS (Apple Silicon) | | |\n| macOS (Intel) | | |\n| Windows | | |\n\nOn macOS and Linux, make the binary executable and place it on your :\n\n \n\n[!TIP] Zero runtime dependencies\nOnce installed, Obsidianator does not require Node.js, pnpm, or a separate asset folder at runtime. The compiled SPA lives inside the binary itself.\n\nBuilding from Source\n\nBuilding from source requires Go 1.26+, Node.js 22+, and pnpm 10+:\n\n \n\nIf you only need to cross-compile release artifacts for all platforms:\n\n \n\nNext Steps\n\nOnce prints the installed version, head to Quick Start to preview your vault locally or export your first static site.",
+      "tags": [
+        "getting-started",
+        "install"
+      ],
+      "links": [
+        "getting-started-quick-start"
+      ],
+      "backlinks": [
+        "features-obsidian-syntax-support",
+        "getting-started-quick-start",
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "Install"
+        ],
+        "category": "Getting Started",
+        "date": "2026-12-10T00:00:00Z",
+        "description": "How to install Obsidianator from prebuilt GitHub release binaries or build from source.",
+        "tags": [
+          "getting-started",
+          "install"
+        ],
+        "title": "Installation"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Prebuilt Binaries",
+          "slug": "prebuilt-binaries"
+        },
+        {
+          "level": 2,
+          "text": "Building from Source",
+          "slug": "building-from-source"
+        },
+        {
+          "level": 2,
+          "text": "Next Steps",
+          "slug": "next-steps"
+        }
+      ],
+      "folder": "Getting Started",
+      "modified": "2026-12-21T16:36:45Z",
+      "created": "2026-12-10T00:00:00Z"
+    },
+    {
+      "id": "getting-started-quick-start",
+      "title": "Quick Start",
+      "aliases": [
+        "Getting Started"
+      ],
+      "path": "Getting Started/Quick Start.md",
+      "content": "---\ntitle: Quick Start\ndescription: Serve an Obsidian vault locally with live reload or export a static site in under a minute.\ndate: 2026-12-11\ntags:\n  - getting-started\n  - cli\naliases:\n  - Getting Started\ncategory: Getting Started\n---\n\nOnce [[Installation|Obsidianator is installed]], you can explore a vault in your browser or build a static site in one command.\n\n## 1. Preview a Vault Locally\n\nTo browse a vault immediately without writing any files to disk, use `serve` with `--watch`:\n\n```bash\nobsidianator serve ./my-vault --watch\n```\n\nThis parses the vault into memory, starts a local HTTP server at `http://127.0.0.1:3000`, and opens a Server-Sent Events (`/reload`) stream so edits in Obsidian refresh your browser automatically.\n\n## 2. Export a Static Site\n\nWhen you are ready to publish or archive a vault, run `export`:\n\n```bash\nobsidianator export ./my-vault --output ./dist\n```\n^quickstart-commands\n\nObsidianator writes a self-contained directory:\n\n```text\ndist/\n├── index.html            # SPA entry point (with CSP meta tag)\n├── vault-data.json       # Parsed notes, graph edges, folders, canvases\n├── \u003cnote-id\u003e.html        # Pre-rendered SEO page for every note\n├── assets/               # Bundled JS, CSS, fonts, KaTeX \u0026 PDF worker\n└── files/                # Allowlisted vault attachments (images, PDFs, media)\n```\n\n\u003e [!TIP] Preview the exported directory\n\u003e Add `--serve` (or `--watch` for live re-export + reload) to verify the exact files written to `./dist`:\n\u003e\n\u003e ```bash\n\u003e obsidianator export ./my-vault --output ./dist --serve\n\u003e ```\n\n## 3. Common Next Workflows\n\n- **Publish only selected notes** — add `publish: true` to note frontmatter and pass `--published-only` (see [[Filtering and Scoping]]).\n- **Generate SEO metadata and RSS** — pass `--base-url https://notes.example.com --feed` (see [[Publishing and SEO]]).\n- **Share a private vault on a static host** — encrypt with `OBSIDIANATOR_PASSWORD` (see [[Password Protection]]).\n- **Optimize large vaults** — add `--chunked` to split note bodies into on-demand JSON chunks (see [[export Command]]).\n",
+      "plainText": "Once Obsidianator is installed, you can explore a vault in your browser or build a static site in one command.\n\n1. Preview a Vault Locally\n\nTo browse a vault immediately without writing any files to disk, use with :\n\n \n\nThis parses the vault into memory, starts a local HTTP server at , and opens a Server-Sent Events ( ) stream so edits in Obsidian refresh your browser automatically.\n\n2. Export a Static Site\n\nWhen you are ready to publish or archive a vault, run :\n\n \n^quickstart-commands\n\nObsidianator writes a self-contained directory:\n\n \n\n[!TIP] Preview the exported directory\nAdd (or for live re-export + reload) to verify the exact files written to :\n```bash\nobsidianator export ./my-vault --output ./dist --serve\n```\n\n3. Common Next Workflows\n\n- Publish only selected notes — add to note frontmatter and pass (see Filtering and Scoping).\n- Generate SEO metadata and RSS — pass (see Publishing and SEO).\n- Share a private vault on a static host — encrypt with (see Password Protection).\n- Optimize large vaults — add to split note bodies into on-demand JSON chunks (see export Command).",
+      "tags": [
+        "getting-started",
+        "cli"
+      ],
+      "links": [
+        "getting-started-installation",
+        "cli-reference-filtering-and-scoping",
+        "guides-publishing-and-seo",
+        "guides-password-protection",
+        "cli-reference-export-command"
+      ],
+      "backlinks": [
+        "features-obsidian-syntax-support",
+        "getting-started-installation",
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "Getting Started"
+        ],
+        "category": "Getting Started",
+        "date": "2026-12-11T00:00:00Z",
+        "description": "Serve an Obsidian vault locally with live reload or export a static site in under a minute.",
+        "tags": [
+          "getting-started",
+          "cli"
+        ],
+        "title": "Quick Start"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "1. Preview a Vault Locally",
+          "slug": "1-preview-a-vault-locally"
+        },
+        {
+          "level": 2,
+          "text": "2. Export a Static Site",
+          "slug": "2-export-a-static-site"
+        },
+        {
+          "level": 2,
+          "text": "3. Common Next Workflows",
+          "slug": "3-common-next-workflows"
+        }
+      ],
+      "folder": "Getting Started",
+      "modified": "2026-12-21T16:36:46Z",
+      "created": "2026-12-11T00:00:00Z"
+    },
+    {
+      "id": "guides-password-protection",
+      "title": "Password Protection",
+      "aliases": [
+        "Encryption",
+        "Encrypted Exports"
+      ],
+      "path": "Guides/Password Protection.md",
+      "content": "---\ntitle: Password Protection\ndescription: Encrypt an exported Obsidianator vault client-side using PBKDF2-SHA256 and AES-256-GCM so it can be hosted safely on any static host.\ndate: 2026-12-19\ntags:\n  - guides\n  - security\n  - encryption\naliases:\n  - Encryption\n  - Encrypted Exports\ncategory: Guides\n---\n\nSometimes you want to host a personal or team vault on a static host (Vercel, GitHub Pages, S3, Netlify) without setting up authentication servers. Obsidianator supports **client-side AES-256-GCM encryption** for `vault-data.json`.\n\n## Usage\n\nPrefer passing the password via the `OBSIDIANATOR_PASSWORD` environment variable so it does not appear in shell history or process listings (`ps`):\n\n```bash\nOBSIDIANATOR_PASSWORD=\"correct horse battery staple\" \\\n  obsidianator export ./private-vault --output ./dist\n```\n\nYou can also pass `--password` directly when scripting in an isolated environment.\n\n## Cryptographic Design\n\nObsidianator uses the browser's built-in **Web Crypto API** (zero third-party crypto libraries) paired with Go's standard `crypto/pbkdf2` and `crypto/aes` packages:\n\n- **Key derivation:** PBKDF2-HMAC-SHA256 with a fresh random 16-byte salt and `600,000` iterations (OWASP recommended baseline)\n- **Cipher:** AES-256-GCM with a fresh random 12-byte nonce and 128-bit authentication tag\n- **Envelope validation:** The frontend validates `kdf === \"pbkdf2-sha256\"` and bounds iteration counts (`10,000`–`5,000,000`) before invoking `crypto.subtle.deriveKey`\n\n```mermaid\nsequenceDiagram\n    participant U as Visitor Browser\n    participant H as Static Host (CDN)\n    U-\u003e\u003eH: GET /index.html \u0026 /vault-data.json\n    H--\u003e\u003eU: Encrypted JSON envelope (salt, iv, ciphertext)\n    U-\u003e\u003eU: Prompt user for password\n    U-\u003e\u003eU: PBKDF2-SHA256 (600k iter) → 256-bit key\n    U-\u003e\u003eU: AES-256-GCM decrypt \u0026 verify tag\n    U-\u003e\u003eU: Hydrate full React vault in memory\n```\n\n## Important Caveats\n\n\u003e [!WARNING] What is (and is not) encrypted\n\u003e - `vault-data.json` (all note bodies, titles, tags, frontmatter, graph edges, and canvases) is encrypted inside the JSON envelope.\n\u003e - Because plaintext cannot exist on disk, `--password` disables pre-rendered `\u003cnote\u003e.html` SEO pages, `sitemap.xml`, `feed.xml`, and `--chunked` mode.\n\u003e - Binary attachment files copied under `files/` are **not** individually encrypted — avoid sensitive attachments if hosting publicly.\n\u003e - The password is never stored anywhere; if lost, the exported data cannot be recovered.\n\nSee [[Security Model]] for the full browser and server threat model.\n",
+      "plainText": "Sometimes you want to host a personal or team vault on a static host (Vercel, GitHub Pages, S3, Netlify) without setting up authentication servers. Obsidianator supports client-side AES-256-GCM encryption for .\n\nUsage\n\nPrefer passing the password via the environment variable so it does not appear in shell history or process listings ( ):\n\n \n\nYou can also pass directly when scripting in an isolated environment.\n\nCryptographic Design\n\nObsidianator uses the browser's built-in Web Crypto API (zero third-party crypto libraries) paired with Go's standard and packages:\n\n- Key derivation: PBKDF2-HMAC-SHA256 with a fresh random 16-byte salt and iterations (OWASP recommended baseline)\n- Cipher: AES-256-GCM with a fresh random 12-byte nonce and 128-bit authentication tag\n- Envelope validation: The frontend validates and bounds iteration counts ( – ) before invoking \n\n \n\nImportant Caveats\n\n[!WARNING] What is (and is not) encrypted\n- (all note bodies, titles, tags, frontmatter, graph edges, and canvases) is encrypted inside the JSON envelope.\n- Because plaintext cannot exist on disk, disables pre-rendered SEO pages, , , and mode.\n- Binary attachment files copied under are not individually encrypted — avoid sensitive attachments if hosting publicly.\n- The password is never stored anywhere; if lost, the exported data cannot be recovered.\n\nSee Security Model for the full browser and server threat model.",
+      "tags": [
+        "guides",
+        "security",
+        "encryption"
+      ],
+      "links": [
+        "guides-security-model"
+      ],
+      "backlinks": [
+        "cli-reference-export-command",
+        "getting-started-quick-start",
+        "guides-publishing-and-seo",
+        "guides-security-model",
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "Encryption",
+          "Encrypted Exports"
+        ],
+        "category": "Guides",
+        "date": "2026-12-19T00:00:00Z",
+        "description": "Encrypt an exported Obsidianator vault client-side using PBKDF2-SHA256 and AES-256-GCM so it can be hosted safely on any static host.",
+        "tags": [
+          "guides",
+          "security",
+          "encryption"
+        ],
+        "title": "Password Protection"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Usage",
+          "slug": "usage"
+        },
+        {
+          "level": 2,
+          "text": "Cryptographic Design",
+          "slug": "cryptographic-design"
+        },
+        {
+          "level": 2,
+          "text": "Important Caveats",
+          "slug": "important-caveats"
+        }
+      ],
+      "folder": "Guides",
+      "modified": "2026-12-21T16:37:47Z",
+      "created": "2026-12-19T00:00:00Z"
+    },
+    {
+      "id": "guides-publishing-and-seo",
+      "title": "Publishing and SEO",
+      "aliases": [
+        "Publishing",
+        "SEO"
+      ],
+      "path": "Guides/Publishing and SEO.md",
+      "content": "---\ntitle: Publishing and SEO\ndescription: Publish an Obsidian vault to Vercel, GitHub Pages, or Netlify with pre-rendered HTML pages, OpenGraph metadata, sitemaps, and RSS feeds.\ndate: 2026-12-18\ntags:\n  - guides\n  - publishing\n  - seo\n  - vercel\naliases:\n  - Publishing\n  - SEO\ncategory: Guides\n---\n\nObsidianator exports are plain static files with relative asset paths — they work identically at a domain root (`/`) or inside a subpath (such as `/docs/` or a GitHub Pages repository path).\n\n## Pre-Rendered Note Pages\n\nEven without extra flags, `obsidianator export` writes a flat `\u003cnote-id\u003e.html` page for every note (reserving `index-note.html` if a note is named `index`). Each page includes:\n\n- Per-note `\u003ctitle\u003e` (`\u003cNote Title\u003e — \u003cVault Name\u003e`)\n- `\u003cmeta name=\"description\"\u003e` from frontmatter `description` or a 160-character plain-text excerpt\n- OpenGraph tags (`og:type`, `og:title`, `og:description`, `og:site_name`, plus `article:published_time` / `article:modified_time`)\n- Pre-rendered `\u003carticle\u003e` HTML with followable internal wikilinks inside `#root` so crawlers index your vault without executing JavaScript\n- `data-note-id` and `data-routing=\"path\"` attributes on `#root` so the React SPA hydrates directly into path-based routing without inline scripts\n\n## Sitemap, `robots.txt` \u0026 RSS Feed\n\nSupply `--base-url` (and optionally `--feed`) to generate canonical tags and discovery files:\n\n```bash\nobsidianator export ./vault --output ./dist \\\n  --published-only \\\n  --base-url https://notes.example.com \\\n  --feed\n```\n\nThis writes:\n- `\u003clink rel=\"canonical\"\u003e` and `og:url` on every note page\n- `sitemap.xml` with `lastmod` timestamps\n- `robots.txt` pointing crawlers to the sitemap\n- `feed.xml` (RSS 2.0) listing the 20 most recently created notes\n\n## Automated Publishing with GitHub Actions + Vercel\n\nYou can keep your Obsidian vault in Git and have GitHub Actions rebuild the static export on every push to `main`:\n\n```yaml\nname: Rebuild Docs Showcase\non:\n  push:\n    branches: [main]\n    paths: [\"vault/**\"]\n\npermissions:\n  contents: write\n\njobs:\n  export:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v6\n      - name: Export vault\n        run: ./obsidianator export vault --output site/docs\n      - name: Commit updated output\n        run: |\n          git add site/docs\n          git diff --cached --quiet || (git commit -m \"chore(docs): rebuild showcase vault\" \u0026\u0026 git push)\n```\n\nConnect the repository to Vercel with `outputDirectory: \"site\"` in `vercel.json`, and every push deploys both your landing page and updated vault automatically.\n\n## Related\n\n- [[export Command]] — all export flags and `--chunked` mode for large vaults\n- [[Filtering and Scoping]] — keep private notes out of public builds\n- [[Password Protection]] — publish private vaults on public static hosts\n",
+      "plainText": "Obsidianator exports are plain static files with relative asset paths — they work identically at a domain root ( ) or inside a subpath (such as or a GitHub Pages repository path).\n\nPre-Rendered Note Pages\n\nEven without extra flags, writes a flat page for every note (reserving if a note is named ). Each page includes:\n\n- Per-note ( )\n- from frontmatter or a 160-character plain-text excerpt\n- OpenGraph tags ( , , , , plus / )\n- Pre-rendered HTML with followable internal wikilinks inside so crawlers index your vault without executing JavaScript\n- and attributes on so the React SPA hydrates directly into path-based routing without inline scripts\n\nSitemap, \u0026 RSS Feed\n\nSupply (and optionally ) to generate canonical tags and discovery files:\n\n \n\nThis writes:\n- and on every note page\n- with timestamps\n- pointing crawlers to the sitemap\n- (RSS 2.0) listing the 20 most recently created notes\n\nAutomated Publishing with GitHub Actions + Vercel\n\nYou can keep your Obsidian vault in Git and have GitHub Actions rebuild the static export on every push to :\n\n \n\nConnect the repository to Vercel with in , and every push deploys both your landing page and updated vault automatically.\n\nRelated\n\n- export Command — all export flags and mode for large vaults\n- Filtering and Scoping — keep private notes out of public builds\n- Password Protection — publish private vaults on public static hosts",
+      "tags": [
+        "guides",
+        "publishing",
+        "seo",
+        "vercel"
+      ],
+      "links": [
+        "cli-reference-export-command",
+        "cli-reference-filtering-and-scoping",
+        "guides-password-protection"
+      ],
+      "backlinks": [
+        "architecture-system-architecture",
+        "cli-reference-export-command",
+        "getting-started-quick-start",
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "Publishing",
+          "SEO"
+        ],
+        "category": "Guides",
+        "date": "2026-12-18T00:00:00Z",
+        "description": "Publish an Obsidian vault to Vercel, GitHub Pages, or Netlify with pre-rendered HTML pages, OpenGraph metadata, sitemaps, and RSS feeds.",
+        "tags": [
+          "guides",
+          "publishing",
+          "seo",
+          "vercel"
+        ],
+        "title": "Publishing and SEO"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Pre-Rendered Note Pages",
+          "slug": "pre-rendered-note-pages"
+        },
+        {
+          "level": 2,
+          "text": "Sitemap, `robots.txt` \u0026 RSS Feed",
+          "slug": "sitemap-robotstxt-rss-feed"
+        },
+        {
+          "level": 2,
+          "text": "Automated Publishing with GitHub Actions + Vercel",
+          "slug": "automated-publishing-with-github-actions-vercel"
+        },
+        {
+          "level": 2,
+          "text": "Related",
+          "slug": "related"
+        }
+      ],
+      "folder": "Guides",
+      "modified": "2026-12-21T16:37:41Z",
+      "created": "2026-12-18T00:00:00Z"
+    },
+    {
+      "id": "guides-security-model",
+      "title": "Security Model",
+      "aliases": [
+        "Security"
+      ],
+      "path": "Guides/Security Model.md",
+      "content": "---\ntitle: Security Model\ndescription: Defense-in-depth protections built into Obsidianator's local server, static exports, Markdown pipeline, and Canvas renderer.\ndate: 2026-12-20\ntags:\n  - guides\n  - security\naliases:\n  - Security\ncategory: Guides\n---\n\nObsidianator is designed for **safe local browsing** and **defense-in-depth static publishing**, even when opening shared vaults or untrusted note content.\n\n## Local Server Protections\n\nAll three built-in HTTP server paths (`serve`, `export --serve`, `export --watch`) share the same hardened `http.Server` wrapper:\n\n- **Loopback by default** — listeners bind to `127.0.0.1` unless you explicitly opt into network access with `--host 0.0.0.0`.\n- **DNS-rebinding protection** — a `validateHost` middleware rejects requests with foreign `Host` headers (`403 Forbidden`) whenever bound to loopback or a specific interface, preventing malicious websites from exfiltrating `http://localhost:3000/vault-data.json` via DNS rebinding.\n- **Slowloris timeouts** — `ReadHeaderTimeout` (10s) and `IdleTimeout` (2m) bound stalled connections while keeping long-lived `/reload` SSE streams open (capped at 100 concurrent subscribers).\n- **Strict HTTP headers** — `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and a tight `Content-Security-Policy` (`default-src 'self'`, `frame-ancestors 'none'`).\n\n## Attachment \u0026 Path Safety\n\n- **Parser \u0026 export containment** — symlinks escaping the vault root are rejected via `filepath.EvalSymlinks`, and hidden directories (`.obsidian`, `.trash`) are skipped.\n- **`/files/` allowlist** — in `serve` mode, `/files/` rejects dot-prefixed segments, checks membership against the active filtered `data.Attachments` allowlist (so `--published-only` and `--include` cannot be bypassed), and enforces an extension allowlist (blocking `.html` and scripts).\n- **SVG sandboxing** — direct requests to `/files/*.svg` receive `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`, neutralizing embedded scripts while keeping `\u003cimg src=\"./files/diagram.svg\"\u003e` rendering intact.\n\n## Frontend \u0026 Exported Site Hardening\n\n- **Exported static CSP** — production Vite builds embed a `\u003cmeta http-equiv=\"Content-Security-Policy\"\u003e` tag into `index.html` and every pre-rendered `\u003cnote-id\u003e.html` page so third-party static hosts enforce the same baseline policy.\n- **Sanitized Markdown pipeline** — notes pass through `rehype-raw` → `rehype-sanitize` (explicit allowlist schema) → KaTeX → `highlight.js`, paired with an allowlist-based `safeUrlTransform` that rejects `javascript:`, `vbscript:`, `data:`, protocol-relative `//`, and `..` traversal in PDF embeds.\n- **Strict Mermaid \u0026 Canvas rendering** — Mermaid runs with `securityLevel: \"strict\"`; Canvas link nodes allow only `http:` / `https:` URLs, and Canvas colors accept only preset digits or valid hex strings.\n- **Pre-rendered SEO pages** — rendered with `goldmark` without `html.WithUnsafe()`, automatically omitting raw HTML and dangerous URL schemes.\n\n## Related\n\n- [[Password Protection]] — client-side PBKDF2-SHA256 + AES-256-GCM exports\n- [[Filtering and Scoping]] — preventing private notes from leaking into public exports\n- [[System Architecture]] — how components fit together\n",
+      "plainText": "Obsidianator is designed for safe local browsing and defense-in-depth static publishing, even when opening shared vaults or untrusted note content.\n\nLocal Server Protections\n\nAll three built-in HTTP server paths ( , , ) share the same hardened wrapper:\n\n- Loopback by default — listeners bind to unless you explicitly opt into network access with .\n- DNS-rebinding protection — a middleware rejects requests with foreign headers ( ) whenever bound to loopback or a specific interface, preventing malicious websites from exfiltrating via DNS rebinding.\n- Slowloris timeouts — (10s) and (2m) bound stalled connections while keeping long-lived SSE streams open (capped at 100 concurrent subscribers).\n- Strict HTTP headers — , , , and a tight ( , ).\n\nAttachment \u0026 Path Safety\n\n- Parser \u0026 export containment — symlinks escaping the vault root are rejected via , and hidden directories ( , ) are skipped.\n- allowlist — in mode, rejects dot-prefixed segments, checks membership against the active filtered allowlist (so and cannot be bypassed), and enforces an extension allowlist (blocking and scripts).\n- SVG sandboxing — direct requests to receive , neutralizing embedded scripts while keeping rendering intact.\n\nFrontend \u0026 Exported Site Hardening\n\n- Exported static CSP — production Vite builds embed a tag into and every pre-rendered page so third-party static hosts enforce the same baseline policy.\n- Sanitized Markdown pipeline — notes pass through → (explicit allowlist schema) → KaTeX → , paired with an allowlist-based that rejects , , , protocol-relative , and traversal in PDF embeds.\n- Strict Mermaid \u0026 Canvas rendering — Mermaid runs with ; Canvas link nodes allow only / URLs, and Canvas colors accept only preset digits or valid hex strings.\n- Pre-rendered SEO pages — rendered with without , automatically omitting raw HTML and dangerous URL schemes.\n\nRelated\n\n- Password Protection — client-side PBKDF2-SHA256 + AES-256-GCM exports\n- Filtering and Scoping — preventing private notes from leaking into public exports\n- System Architecture — how components fit together",
+      "tags": [
+        "guides",
+        "security"
+      ],
+      "links": [
+        "guides-password-protection",
+        "cli-reference-filtering-and-scoping",
+        "architecture-system-architecture"
+      ],
+      "backlinks": [
+        "architecture-system-architecture",
+        "cli-reference-serve-command",
+        "features-canvas-boards",
+        "guides-password-protection",
+        "welcome"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "Security"
+        ],
+        "category": "Guides",
+        "date": "2026-12-20T00:00:00Z",
+        "description": "Defense-in-depth protections built into Obsidianator's local server, static exports, Markdown pipeline, and Canvas renderer.",
+        "tags": [
+          "guides",
+          "security"
+        ],
+        "title": "Security Model"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Local Server Protections",
+          "slug": "local-server-protections"
+        },
+        {
+          "level": 2,
+          "text": "Attachment \u0026 Path Safety",
+          "slug": "attachment-path-safety"
+        },
+        {
+          "level": 2,
+          "text": "Frontend \u0026 Exported Site Hardening",
+          "slug": "frontend-exported-site-hardening"
+        },
+        {
+          "level": 2,
+          "text": "Related",
+          "slug": "related"
+        }
+      ],
+      "folder": "Guides",
+      "modified": "2026-12-21T16:37:54Z",
+      "created": "2026-12-20T00:00:00Z"
+    },
+    {
+      "id": "welcome",
+      "title": "Welcome to Obsidianator",
+      "aliases": [
+        "Home",
+        "Obsidianator Docs"
+      ],
+      "path": "Welcome.md",
+      "content": "---\ntitle: Welcome to Obsidianator\ndescription: Documentation and live showcase for Obsidianator — turn any Obsidian vault into a self-contained static website or local live-reloading web app.\ndate: 2026-12-21\ntags:\n  - docs\n  - overview\naliases:\n  - Home\n  - Obsidianator Docs\ncategory: Overview\nstatus: active\nrepository: https://github.com/Fx64b/obsidianator\n---\n\n**Obsidianator** is a single-binary Go CLI that turns an [Obsidian](https://obsidian.md) vault into a self-contained static website — or serves it directly from memory with live reload.\n\n\u003e [!NOTE] You are reading a live export\n\u003e This documentation site is an actual Obsidian vault (`vault/`) built by running `obsidianator export` in GitHub Actions. Try the **Graph** view (`Ctrl+G`), **Command Search** (`⌘K` / `Ctrl+K`), **Architecture Map** canvas in the sidebar, hover previews on any wikilink, or the theme toggle in the top bar.\n\n![[pipeline-diagram.svg]]\n\n## Why Obsidianator?\n\n- **Single binary, zero runtime dependencies** — the compiled React frontend is embedded directly inside the Go executable via `//go:embed`.\n- **Two workflows, one tool** — preview locally without writing files (`[[serve Command|serve]]`), or generate a portable static directory (`[[export Command|export]]`) ready for Vercel, GitHub Pages, Netlify, or S3.\n- **Faithful Obsidian rendering** — wikilinks, backlinks, aliases, heading \u0026 block transclusion, callouts, `.canvas` boards, Mermaid diagrams, KaTeX math, PDF viewers, and interactive force graphs.\n- **Publishing-grade output** — per-note pre-rendered HTML pages, canonical/OpenGraph tags, `sitemap.xml`, `robots.txt`, RSS `feed.xml`, `--published-only` gating, `--chunked` lazy loading, and client-side AES-256-GCM `--password` encryption.\n\n## Explore the Documentation\n\n### Getting Started\n- [[Installation]] — download prebuilt binaries or compile from source\n- [[Quick Start]] — serve a vault in 60 seconds and produce your first static export\n\n### CLI Reference\n- [[serve Command]] — in-memory local preview and SSE live reload\n- [[export Command]] — static site generation, SEO, chunking, and encryption flags\n- [[Filtering and Scoping]] — `--include` paths and `publish: true` frontmatter gating\n\n### Features\n- [[Obsidian Syntax Support]] — wikilinks, transclusion, callouts, math, Mermaid, embeds, and formatting\n- [[Graph and Search]] — force-directed graph, time-lapse mode, and structured search operators\n- [[Canvas Boards]] — rendering JSON Canvas (`.canvas`) files as interactive pan-and-zoom boards\n\n### Guides \u0026 Architecture\n- [[Publishing and SEO]] — deploying to Vercel, GitHub Pages, or Netlify with full search indexing\n- [[Password Protection]] — client-side encrypted vaults with zero backend infrastructure\n- [[Security Model]] — CSP, DNS-rebinding protection, `/files/` allowlisting, and HTML sanitization\n- [[System Architecture]] — Go parser, exporter, and embedded React SPA internals\n",
+      "plainText": "Obsidianator is a single-binary Go CLI that turns an Obsidian vault into a self-contained static website — or serves it directly from memory with live reload.\n\n[!NOTE] You are reading a live export\nThis documentation site is an actual Obsidian vault ( ) built by running in GitHub Actions. Try the Graph view ( ), Command Search ( / ), Architecture Map canvas in the sidebar, hover previews on any wikilink, or the theme toggle in the top bar.\n\n!pipeline-diagram.svg\n\nWhy Obsidianator?\n\n- Single binary, zero runtime dependencies — the compiled React frontend is embedded directly inside the Go executable via .\n- Two workflows, one tool — preview locally without writing files ( ), or generate a portable static directory ( ) ready for Vercel, GitHub Pages, Netlify, or S3.\n- Faithful Obsidian rendering — wikilinks, backlinks, aliases, heading \u0026 block transclusion, callouts, boards, Mermaid diagrams, KaTeX math, PDF viewers, and interactive force graphs.\n- Publishing-grade output — per-note pre-rendered HTML pages, canonical/OpenGraph tags, , , RSS , gating, lazy loading, and client-side AES-256-GCM encryption.\n\nExplore the Documentation\n\nGetting Started\n- Installation — download prebuilt binaries or compile from source\n- Quick Start — serve a vault in 60 seconds and produce your first static export\n\nCLI Reference\n- serve Command — in-memory local preview and SSE live reload\n- export Command — static site generation, SEO, chunking, and encryption flags\n- Filtering and Scoping — paths and frontmatter gating\n\nFeatures\n- Obsidian Syntax Support — wikilinks, transclusion, callouts, math, Mermaid, embeds, and formatting\n- Graph and Search — force-directed graph, time-lapse mode, and structured search operators\n- Canvas Boards — rendering JSON Canvas ( ) files as interactive pan-and-zoom boards\n\nGuides \u0026 Architecture\n- Publishing and SEO — deploying to Vercel, GitHub Pages, or Netlify with full search indexing\n- Password Protection — client-side encrypted vaults with zero backend infrastructure\n- Security Model — CSP, DNS-rebinding protection, allowlisting, and HTML sanitization\n- System Architecture — Go parser, exporter, and embedded React SPA internals",
+      "tags": [
+        "docs",
+        "overview"
+      ],
+      "links": [
+        "cli-reference-serve-command",
+        "cli-reference-export-command",
+        "getting-started-installation",
+        "getting-started-quick-start",
+        "cli-reference-filtering-and-scoping",
+        "features-obsidian-syntax-support",
+        "features-graph-and-search",
+        "features-canvas-boards",
+        "guides-publishing-and-seo",
+        "guides-password-protection",
+        "guides-security-model",
+        "architecture-system-architecture"
+      ],
+      "backlinks": [
+        "architecture-system-architecture"
+      ],
+      "frontmatter": {
+        "aliases": [
+          "Home",
+          "Obsidianator Docs"
+        ],
+        "category": "Overview",
+        "date": "2026-12-21T00:00:00Z",
+        "description": "Documentation and live showcase for Obsidianator — turn any Obsidian vault into a self-contained static website or local live-reloading web app.",
+        "repository": "https://github.com/Fx64b/obsidianator",
+        "status": "active",
+        "tags": [
+          "docs",
+          "overview"
+        ],
+        "title": "Welcome to Obsidianator"
+      },
+      "headers": [
+        {
+          "level": 2,
+          "text": "Why Obsidianator?",
+          "slug": "why-obsidianator"
+        },
+        {
+          "level": 2,
+          "text": "Explore the Documentation",
+          "slug": "explore-the-documentation"
+        },
+        {
+          "level": 3,
+          "text": "Getting Started",
+          "slug": "getting-started"
+        },
+        {
+          "level": 3,
+          "text": "CLI Reference",
+          "slug": "cli-reference"
+        },
+        {
+          "level": 3,
+          "text": "Features",
+          "slug": "features"
+        },
+        {
+          "level": 3,
+          "text": "Guides \u0026 Architecture",
+          "slug": "guides-architecture"
+        }
+      ],
+      "folder": "",
+      "modified": "2026-12-21T16:36:38Z",
+      "created": "2026-12-21T00:00:00Z"
+    }
+  ],
+  "tags": [
+    "features",
+    "graph",
+    "syntax",
+    "guides",
+    "security",
+    "encryption",
+    "vercel",
+    "docs",
+    "canvas",
+    "go",
+    "cli",
+    "privacy",
+    "reference",
+    "export",
+    "live-reload",
+    "markdown",
+    "internals",
+    "publishing",
+    "search",
+    "getting-started",
+    "install",
+    "overview",
+    "architecture",
+    "react",
+    "seo"
+  ],
+  "folders": [
+    {
+      "name": "Getting Started",
+      "path": "Getting Started",
+      "parent": "",
+      "children": [],
+      "notes": [
+        "getting-started-installation",
+        "getting-started-quick-start"
+      ]
+    },
+    {
+      "name": "Guides",
+      "path": "Guides",
+      "parent": "",
+      "children": [],
+      "notes": [
+        "guides-password-protection",
+        "guides-publishing-and-seo",
+        "guides-security-model"
+      ]
+    },
+    {
+      "name": "Architecture",
+      "path": "Architecture",
+      "parent": "",
+      "children": [],
+      "notes": [
+        "architecture-system-architecture"
+      ]
+    },
+    {
+      "name": "CLI Reference",
+      "path": "CLI Reference",
+      "parent": "",
+      "children": [],
+      "notes": [
+        "cli-reference-filtering-and-scoping",
+        "cli-reference-export-command",
+        "cli-reference-serve-command"
+      ]
+    },
+    {
+      "name": "Features",
+      "path": "Features",
+      "parent": "",
+      "children": [],
+      "notes": [
+        "features-canvas-boards",
+        "features-graph-and-search",
+        "features-obsidian-syntax-support"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "architecture-system-architecture",
+      "target": "welcome"
+    },
+    {
+      "source": "architecture-system-architecture",
+      "target": "guides-security-model"
+    },
+    {
+      "source": "architecture-system-architecture",
+      "target": "guides-publishing-and-seo"
+    },
+    {
+      "source": "cli-reference-filtering-and-scoping",
+      "target": "cli-reference-serve-command"
+    },
+    {
+      "source": "cli-reference-filtering-and-scoping",
+      "target": "cli-reference-export-command"
+    },
+    {
+      "source": "cli-reference-export-command",
+      "target": "cli-reference-serve-command"
+    },
+    {
+      "source": "cli-reference-export-command",
+      "target": "cli-reference-filtering-and-scoping"
+    },
+    {
+      "source": "cli-reference-export-command",
+      "target": "guides-publishing-and-seo"
+    },
+    {
+      "source": "cli-reference-export-command",
+      "target": "guides-password-protection"
+    },
+    {
+      "source": "cli-reference-serve-command",
+      "target": "guides-security-model"
+    },
+    {
+      "source": "cli-reference-serve-command",
+      "target": "cli-reference-export-command"
+    },
+    {
+      "source": "cli-reference-serve-command",
+      "target": "cli-reference-filtering-and-scoping"
+    },
+    {
+      "source": "cli-reference-serve-command",
+      "target": "architecture-system-architecture"
+    },
+    {
+      "source": "features-canvas-boards",
+      "target": "cli-reference-filtering-and-scoping"
+    },
+    {
+      "source": "features-canvas-boards",
+      "target": "guides-security-model"
+    },
+    {
+      "source": "features-graph-and-search",
+      "target": "cli-reference-export-command"
+    },
+    {
+      "source": "features-obsidian-syntax-support",
+      "target": "getting-started-quick-start"
+    },
+    {
+      "source": "features-obsidian-syntax-support",
+      "target": "getting-started-installation"
+    },
+    {
+      "source": "features-obsidian-syntax-support",
+      "target": "cli-reference-export-command"
+    },
+    {
+      "source": "features-obsidian-syntax-support",
+      "target": "cli-reference-serve-command"
+    },
+    {
+      "source": "getting-started-installation",
+      "target": "getting-started-quick-start"
+    },
+    {
+      "source": "getting-started-quick-start",
+      "target": "getting-started-installation"
+    },
+    {
+      "source": "getting-started-quick-start",
+      "target": "cli-reference-filtering-and-scoping"
+    },
+    {
+      "source": "getting-started-quick-start",
+      "target": "guides-publishing-and-seo"
+    },
+    {
+      "source": "getting-started-quick-start",
+      "target": "guides-password-protection"
+    },
+    {
+      "source": "getting-started-quick-start",
+      "target": "cli-reference-export-command"
+    },
+    {
+      "source": "guides-password-protection",
+      "target": "guides-security-model"
+    },
+    {
+      "source": "guides-publishing-and-seo",
+      "target": "cli-reference-export-command"
+    },
+    {
+      "source": "guides-publishing-and-seo",
+      "target": "cli-reference-filtering-and-scoping"
+    },
+    {
+      "source": "guides-publishing-and-seo",
+      "target": "guides-password-protection"
+    },
+    {
+      "source": "guides-security-model",
+      "target": "guides-password-protection"
+    },
+    {
+      "source": "guides-security-model",
+      "target": "cli-reference-filtering-and-scoping"
+    },
+    {
+      "source": "guides-security-model",
+      "target": "architecture-system-architecture"
+    },
+    {
+      "source": "welcome",
+      "target": "cli-reference-serve-command"
+    },
+    {
+      "source": "welcome",
+      "target": "cli-reference-export-command"
+    },
+    {
+      "source": "welcome",
+      "target": "getting-started-installation"
+    },
+    {
+      "source": "welcome",
+      "target": "getting-started-quick-start"
+    },
+    {
+      "source": "welcome",
+      "target": "cli-reference-filtering-and-scoping"
+    },
+    {
+      "source": "welcome",
+      "target": "features-obsidian-syntax-support"
+    },
+    {
+      "source": "welcome",
+      "target": "features-graph-and-search"
+    },
+    {
+      "source": "welcome",
+      "target": "features-canvas-boards"
+    },
+    {
+      "source": "welcome",
+      "target": "guides-publishing-and-seo"
+    },
+    {
+      "source": "welcome",
+      "target": "guides-password-protection"
+    },
+    {
+      "source": "welcome",
+      "target": "guides-security-model"
+    },
+    {
+      "source": "welcome",
+      "target": "architecture-system-architecture"
+    }
+  ],
+  "attachments": {
+    "pipeline-diagram.svg": "Attachments/pipeline-diagram.svg"
+  },
+  "canvases": [
+    {
+      "id": "architecture-map",
+      "name": "Architecture Map",
+      "path": "Architecture Map.canvas",
+      "folder": "",
+      "nodes": [
+        {
+          "id": "grp-cli",
+          "type": "group",
+          "x": -40,
+          "y": -40,
+          "width": 720,
+          "height": 370,
+          "color": "5",
+          "label": "CLI Entrypoints"
+        },
+        {
+          "id": "grp-core",
+          "type": "group",
+          "x": -40,
+          "y": 390,
+          "width": 720,
+          "height": 320,
+          "color": "4",
+          "label": "Core Engine \u0026 Security"
+        },
+        {
+          "id": "intro",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "width": 300,
+          "height": 170,
+          "color": "5",
+          "text": "# Obsidianator Map\n\nInteractive overview of the CLI, parser, and publishing modes. Click any note card to jump directly into the docs."
+        },
+        {
+          "id": "n-welcome",
+          "type": "file",
+          "x": 360,
+          "y": 0,
+          "width": 280,
+          "height": 120,
+          "file": "Welcome.md",
+          "noteId": "welcome"
+        },
+        {
+          "id": "n-serve",
+          "type": "file",
+          "x": 0,
+          "y": 200,
+          "width": 300,
+          "height": 110,
+          "file": "CLI Reference/serve Command.md",
+          "noteId": "cli-reference-serve-command"
+        },
+        {
+          "id": "n-export",
+          "type": "file",
+          "x": 360,
+          "y": 200,
+          "width": 280,
+          "height": 110,
+          "file": "CLI Reference/export Command.md",
+          "noteId": "cli-reference-export-command"
+        },
+        {
+          "id": "n-arch",
+          "type": "file",
+          "x": 0,
+          "y": 430,
+          "width": 300,
+          "height": 120,
+          "file": "Architecture/System Architecture.md",
+          "noteId": "architecture-system-architecture"
+        },
+        {
+          "id": "n-security",
+          "type": "file",
+          "x": 360,
+          "y": 430,
+          "width": 280,
+          "height": 120,
+          "file": "Guides/Security Model.md",
+          "noteId": "guides-security-model"
+        },
+        {
+          "id": "n-publish",
+          "type": "file",
+          "x": 0,
+          "y": 575,
+          "width": 300,
+          "height": 110,
+          "file": "Guides/Publishing and SEO.md",
+          "noteId": "guides-publishing-and-seo"
+        },
+        {
+          "id": "n-crypto",
+          "type": "file",
+          "x": 360,
+          "y": 575,
+          "width": 280,
+          "height": 110,
+          "file": "Guides/Password Protection.md",
+          "noteId": "guides-password-protection"
+        },
+        {
+          "id": "n-syntax",
+          "type": "text",
+          "x": 740,
+          "y": 60,
+          "width": 280,
+          "height": 220,
+          "color": "3",
+          "text": "### Supported Formats\n\n- [[Obsidian Syntax Support]]\n- [[Graph and Search]]\n- [[Canvas Boards]]\n- [[Filtering and Scoping]]"
+        },
+        {
+          "id": "n-repo",
+          "type": "link",
+          "x": 740,
+          "y": 330,
+          "width": 280,
+          "height": 95,
+          "url": "https://github.com/Fx64b/obsidianator"
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "fromNode": "intro",
+          "fromSide": "right",
+          "toNode": "n-welcome",
+          "toSide": "left",
+          "toEnd": "arrow",
+          "label": "start"
+        },
+        {
+          "id": "e2",
+          "fromNode": "n-welcome",
+          "fromSide": "bottom",
+          "toNode": "n-export",
+          "toSide": "top",
+          "toEnd": "arrow",
+          "label": "static build"
+        },
+        {
+          "id": "e3",
+          "fromNode": "intro",
+          "fromSide": "bottom",
+          "toNode": "n-serve",
+          "toSide": "top",
+          "toEnd": "arrow",
+          "label": "live preview"
+        },
+        {
+          "id": "e4",
+          "fromNode": "n-serve",
+          "fromSide": "bottom",
+          "toNode": "n-arch",
+          "toSide": "top",
+          "toEnd": "arrow"
+        },
+        {
+          "id": "e5",
+          "fromNode": "n-export",
+          "fromSide": "bottom",
+          "toNode": "n-security",
+          "toSide": "top",
+          "toEnd": "arrow"
+        },
+        {
+          "id": "e6",
+          "fromNode": "n-arch",
+          "fromSide": "bottom",
+          "toNode": "n-publish",
+          "toSide": "top",
+          "toEnd": "arrow",
+          "color": "4"
+        },
+        {
+          "id": "e7",
+          "fromNode": "n-security",
+          "fromSide": "bottom",
+          "toNode": "n-crypto",
+          "toSide": "top",
+          "toEnd": "arrow",
+          "color": "6"
+        },
+        {
+          "id": "e8",
+          "fromNode": "n-welcome",
+          "fromSide": "right",
+          "toNode": "n-syntax",
+          "toSide": "left",
+          "toEnd": "arrow",
+          "label": "features"
+        }
+      ]
+    }
+  ]
+}

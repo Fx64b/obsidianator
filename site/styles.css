@@ -241,6 +241,22 @@ html.dark .icon-moon {
   background: var(--surface-raised);
 }
 
+.icon-arrow {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.btn:hover .icon-arrow-right,
+.workflow-link:hover .icon-arrow-right {
+  transform: translateX(2px);
+}
+
+.showcase-open:hover .icon-arrow-up-right {
+  transform: translate(1.5px, -1.5px);
+}
+
 /* ── Hero ──────────────────────────────────────────────────────────────────── */
 
 .hero {

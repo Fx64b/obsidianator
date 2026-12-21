@@ -58,7 +58,7 @@
 				"Supports --include and --published-only to preview scoped exports",
 			],
 			docHref: "./docs/cli-reference-serve-command.html",
-			docLabel: "Read the full serve reference →",
+			docLabel: "Read the full serve reference",
 			label: "Terminal — serve",
 			code: "obsidianator serve ./my-vault --watch --port 3000",
 			output: [
@@ -77,7 +77,7 @@
 				"Deploys cleanly to Vercel, GitHub Pages, Netlify, or any static host",
 			],
 			docHref: "./docs/guides-publishing-and-seo.html",
-			docLabel: "Read the publishing & SEO guide →",
+			docLabel: "Read the publishing & SEO guide",
 			label: "Terminal — publish",
 			code: [
 				"obsidianator export ./my-vault --output ./dist \\",
@@ -102,7 +102,7 @@
 				"Full-text search index loads only when a visitor opens ⌘K search",
 			],
 			docHref: "./docs/cli-reference-export-command.html",
-			docLabel: "Read the export command reference →",
+			docLabel: "Read the export command reference",
 			label: "Terminal — chunked export",
 			code: "obsidianator export ./large-vault --output ./dist --chunked",
 			output: [
@@ -121,7 +121,7 @@
 				"Automatically disables plaintext SEO pages, sitemap, and RSS feeds",
 			],
 			docHref: "./docs/guides-password-protection.html",
-			docLabel: "Read the password protection guide →",
+			docLabel: "Read the password protection guide",
 			label: "Terminal — encrypted export",
 			code: [
 				'OBSIDIANATOR_PASSWORD="correct horse battery staple" \\',
@@ -141,6 +141,7 @@
 	const wfDesc = document.getElementById("wf-desc");
 	const wfPoints = document.getElementById("wf-points");
 	const wfDocLink = document.getElementById("wf-doc-link");
+	const wfDocLabel = document.getElementById("wf-doc-label");
 	const wfLabel = document.getElementById("wf-label");
 	const wfCode = document.getElementById("wf-code");
 	const wfOutput = document.getElementById("wf-output");
@@ -161,10 +162,8 @@
 				wfPoints.appendChild(li);
 			}
 		}
-		if (wfDocLink) {
-			wfDocLink.setAttribute("href", wf.docHref);
-			wfDocLink.textContent = wf.docLabel;
-		}
+		if (wfDocLink) wfDocLink.setAttribute("href", wf.docHref);
+		if (wfDocLabel) wfDocLabel.textContent = wf.docLabel;
 		if (wfLabel) wfLabel.textContent = wf.label;
 		if (wfCode) wfCode.textContent = wf.code;
 		if (wfOutput) wfOutput.textContent = wf.output;
