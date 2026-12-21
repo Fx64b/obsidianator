@@ -1,11 +1,11 @@
-import { useState, useCallback, useRef, useEffect, memo } from "react";
-import { Document, Page, pdfjs } from "react-pdf";
 import {
 	ChevronLeft,
 	ChevronRight,
 	ExternalLink,
 	FileText,
 } from "lucide-react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { Document, Page, pdfjs } from "react-pdf";
 import { cn } from "@/lib/utils";
 
 import "react-pdf/dist/Page/AnnotationLayer.css";
@@ -13,6 +13,7 @@ import "react-pdf/dist/Page/TextLayer.css";
 
 // Use Vite's URL import to bundle the worker locally (no CDN required)
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
 interface PdfViewerProps {
@@ -30,7 +31,7 @@ export const PdfViewer = memo(function PdfViewer({
 	const [pageHeight, setPageHeight] = useState<number | null>(null);
 	const [error, setError] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
-	const timerRef = useRef<ReturnType<typeof setTimeout>>();
+	const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const committedWidth = useRef(0);
 
 	// Measure width once on mount, then only on window resize.
