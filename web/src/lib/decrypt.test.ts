@@ -17,7 +17,7 @@ function bytesToBase64(bytes: Uint8Array): string {
 async function makeEnvelope(
 	plaintext: string,
 	password: string,
-	iterations = 1000,
+	iterations = 10_000,
 ): Promise<EncryptedEnvelope> {
 	const enc = new TextEncoder();
 	const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -71,5 +71,18 @@ describe("decryptEnvelope", () => {
 	it("throws on the wrong password", async () => {
 		const env = await makeEnvelope('{"x":1}', "right");
 		await expect(decryptEnvelope(env, "wrong")).rejects.toBeTruthy();
+	});
+
+	it("rejects unsupported KDF and out-of-range iterations", async () => {
+		const env = await makeEnvelope('{"x":1}', "pw");
+		await expect(decryptEnvelope({ ...env, kdf: "md5" }, "pw")).rejects.toThrow(
+			/Unsupported KDF/,
+		);
+		await expect(
+			decryptEnvelope({ ...env, iterations: 100 }, "pw"),
+		).rejects.toThrow(/Invalid PBKDF2/);
+		await expect(
+			decryptEnvelope({ ...env, iterations: 99_999_999 }, "pw"),
+		).rejects.toThrow(/Invalid PBKDF2/);
 	});
 });

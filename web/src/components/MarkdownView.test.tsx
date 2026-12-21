@@ -153,17 +153,27 @@ describe("MarkdownView inline Obsidian syntax", () => {
 		expect(container.querySelector(".cb-important")).toBeInTheDocument();
 	});
 
-	it("code blocks render with language label and copy button", () => {
+	it("code blocks render with language label and copy button that copies raw code", async () => {
+		const user = userEvent.setup();
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, "clipboard", {
+			value: { writeText },
+			configurable: true,
+		});
 		renderContent("```go\nfunc main() {}\n```");
 		expect(screen.getByText("go")).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: /copy/i })).toBeInTheDocument();
+		await user.click(screen.getByRole("button", { name: /copy/i }));
+		expect(writeText).toHaveBeenCalledWith("func main() {}");
 	});
 
-	it("external links open in a new tab", () => {
-		renderContent("[Obsidian](https://obsidian.md)");
+	it("external links open in a new tab and strip javascript: URLs", () => {
+		const { container } = renderContent(
+			"[Obsidian](https://obsidian.md) [Evil](javascript:alert(1))",
+		);
 		const link = screen.getByRole("link", { name: /Obsidian/ });
 		expect(link).toHaveAttribute("target", "_blank");
 		expect(link).toHaveAttribute("rel", "noopener noreferrer");
+		expect(container.querySelector('a[href^="javascript:"]')).toBeNull();
 	});
 
 	it("collapsed callouts hide their body until toggled", async () => {

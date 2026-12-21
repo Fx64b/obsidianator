@@ -15,10 +15,12 @@ import (
 // (web/src/lib/decrypt.ts): PBKDF2-SHA256 → AES-256-GCM with a 12-byte nonce
 // and the GCM tag appended to the ciphertext (Web Crypto's expected layout).
 const (
-	pbkdf2Iterations = 200_000
-	saltLen          = 16
-	nonceLen         = 12
-	keyLen           = 32 // AES-256
+	pbkdf2Iterations    = 600_000
+	minPBKDF2Iterations = 10_000
+	maxPBKDF2Iterations = 5_000_000
+	saltLen             = 16
+	nonceLen            = 12
+	keyLen              = 32 // AES-256
 )
 
 // encEnvelope is the JSON written to vault-data.json when --password is used.
@@ -78,6 +80,12 @@ func decryptVaultData(envelope []byte, password string) ([]byte, error) {
 	var env encEnvelope
 	if err := json.Unmarshal(envelope, &env); err != nil {
 		return nil, err
+	}
+	if env.KDF != "pbkdf2-sha256" {
+		return nil, fmt.Errorf("unsupported kdf: %q", env.KDF)
+	}
+	if env.Iterations < minPBKDF2Iterations || env.Iterations > maxPBKDF2Iterations {
+		return nil, fmt.Errorf("invalid pbkdf2 iterations: %d", env.Iterations)
 	}
 	salt, err := base64.StdEncoding.DecodeString(env.Salt)
 	if err != nil {

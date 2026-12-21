@@ -1,13 +1,3 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import rehypeHighlight from "rehype-highlight";
-import rehypeKatex from "rehype-katex";
-import rehypeRaw from "rehype-raw";
-import rehypeSanitize from "rehype-sanitize";
-import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-import { sanitizeSchema } from "@/lib/sanitizeSchema";
-
 import {
 	AlertCircle,
 	AlertTriangle,
@@ -25,6 +15,14 @@ import {
 	Lightbulb,
 	Quote,
 } from "lucide-react";
+import { isValidElement, useEffect, useMemo, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import rehypeHighlight from "rehype-highlight";
+import rehypeKatex from "rehype-katex";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import { PdfViewer } from "@/components/PdfViewer";
 import {
 	Dialog,
@@ -40,6 +38,11 @@ import {
 } from "@/components/ui/tooltip";
 import { WikilinkPreview } from "@/components/WikilinkPreview";
 import { isCalloutSentinel, preprocessContent, slugify } from "@/lib/markdown";
+import {
+	safeDecodeURIComponent,
+	safeUrlTransform,
+	sanitizeSchema,
+} from "@/lib/sanitizeSchema";
 import { cn } from "@/lib/utils";
 import type { Note, VaultData } from "@/types";
 import "katex/dist/katex.min.css";
@@ -183,6 +186,17 @@ function MermaidBlock({ code }: { code: string }) {
 	);
 }
 
+// Recursively extract plain text from React children (e.g. syntax-highlighted
+// <span> trees from rehype-highlight or formatted headings).
+function extractText(node: React.ReactNode): string {
+	if (typeof node === "string" || typeof node === "number") return String(node);
+	if (Array.isArray(node)) return node.map(extractText).join("");
+	if (isValidElement<{ children?: React.ReactNode }>(node)) {
+		return extractText(node.props.children);
+	}
+	return "";
+}
+
 // ---------------------------------------------------------------------------
 // CodeBlock — shadcn ScrollArea for horizontal scroll
 // ---------------------------------------------------------------------------
@@ -195,7 +209,7 @@ function CodeBlock({
 }) {
 	const [copied, setCopied] = useState(false);
 	const lang = className?.match(/language-(\w+)/)?.[1] ?? "";
-	const code = String(children ?? "").replace(/\n$/, "");
+	const code = extractText(children).replace(/\n$/, "");
 
 	const handleCopy = () => {
 		navigator.clipboard.writeText(code).then(() => {
@@ -344,22 +358,22 @@ export function MarkdownView({
 		() => ({
 			// Headings with anchor IDs
 			h1: ({ children }: { children?: React.ReactNode }) => (
-				<h1 id={slugify(String(children))}>{children}</h1>
+				<h1 id={slugify(extractText(children))}>{children}</h1>
 			),
 			h2: ({ children }: { children?: React.ReactNode }) => (
-				<h2 id={slugify(String(children))}>{children}</h2>
+				<h2 id={slugify(extractText(children))}>{children}</h2>
 			),
 			h3: ({ children }: { children?: React.ReactNode }) => (
-				<h3 id={slugify(String(children))}>{children}</h3>
+				<h3 id={slugify(extractText(children))}>{children}</h3>
 			),
 			h4: ({ children }: { children?: React.ReactNode }) => (
-				<h4 id={slugify(String(children))}>{children}</h4>
+				<h4 id={slugify(extractText(children))}>{children}</h4>
 			),
 			h5: ({ children }: { children?: React.ReactNode }) => (
-				<h5 id={slugify(String(children))}>{children}</h5>
+				<h5 id={slugify(extractText(children))}>{children}</h5>
 			),
 			h6: ({ children }: { children?: React.ReactNode }) => (
-				<h6 id={slugify(String(children))}>{children}</h6>
+				<h6 id={slugify(extractText(children))}>{children}</h6>
 			),
 
 			// Remove the outer <pre> wrapper react-markdown injects around block
@@ -378,11 +392,11 @@ export function MarkdownView({
 				const lang = className?.match(/language-(\w+)/)?.[1] ?? "";
 				const isBlock =
 					/\blanguage-\w/.test(className ?? "") ||
-					(!className && String(children).includes("\n"));
+					(!className && extractText(children).includes("\n"));
 				if (isBlock) {
 					if (lang === "mermaid") {
 						return (
-							<MermaidBlock code={String(children ?? "").replace(/\n$/, "")} />
+							<MermaidBlock code={extractText(children).replace(/\n$/, "")} />
 						);
 					}
 					return <CodeBlock className={className}>{children}</CodeBlock>;
@@ -411,7 +425,7 @@ export function MarkdownView({
 				children?: React.ReactNode;
 			}) {
 				if (href?.startsWith("tag:")) {
-					const tag = decodeURIComponent(href.slice(4));
+					const tag = safeDecodeURIComponent(href.slice(4));
 					return (
 						<button
 							type="button"
@@ -440,7 +454,7 @@ export function MarkdownView({
 					);
 				}
 				if (href?.startsWith("wiki-missing:")) {
-					const title = decodeURIComponent(href.slice(13));
+					const title = safeDecodeURIComponent(href.slice(13));
 					return (
 						<Tooltip>
 							<TooltipTrigger asChild>
@@ -488,7 +502,9 @@ export function MarkdownView({
 			// Images
 			img({ src, alt }: { src?: string; alt?: string }) {
 				if (src?.startsWith("__PDF_EMBED__")) {
-					const path = decodeURIComponent(src.slice("__PDF_EMBED__".length));
+					const path = safeDecodeURIComponent(
+						src.slice("__PDF_EMBED__".length),
+					);
 					return <PdfViewer src={`./files/${path}`} title={path} />;
 				}
 				const caption = alt || src?.split("/").pop() || "";
@@ -512,11 +528,8 @@ export function MarkdownView({
 			blockquote({ children }: { children?: React.ReactNode }) {
 				const childArray = Array.isArray(children) ? children : [children];
 				const firstPara = childArray.find(
-					(c): c is React.ReactElement =>
-						c !== null &&
-						typeof c === "object" &&
-						"type" in c &&
-						(c as React.ReactElement).type === "p",
+					(c): c is React.ReactElement<{ children?: React.ReactNode }> =>
+						isValidElement<{ children?: React.ReactNode }>(c) && c.type === "p",
 				);
 
 				if (firstPara) {
@@ -527,7 +540,7 @@ export function MarkdownView({
 					const sentinel = paraChildren[0];
 					if (isCalloutSentinel(sentinel)) {
 						const type = sentinel.props["data-callout"] ?? "";
-						const title = decodeURIComponent(
+						const title = safeDecodeURIComponent(
 							sentinel.props["data-callout-title"] ?? type,
 						);
 						const collapsed =
@@ -651,7 +664,7 @@ export function MarkdownView({
 						rehypeKatex,
 						rehypeHighlight,
 					]}
-					urlTransform={(url) => url}
+					urlTransform={safeUrlTransform}
 					components={components}
 				>
 					{processed}

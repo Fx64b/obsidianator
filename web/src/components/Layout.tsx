@@ -1,15 +1,15 @@
-import { useState, useCallback, useEffect, useRef } from "react";
-import { Sidebar } from "@/components/Sidebar";
-import { MarkdownView } from "@/components/MarkdownView";
-import { GraphView } from "@/components/GraphView";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CanvasView } from "@/components/CanvasView";
+import { GraphView } from "@/components/GraphView";
+import { MarkdownView } from "@/components/MarkdownView";
 import { RightPanel } from "@/components/RightPanel";
+import { Sidebar } from "@/components/Sidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useMobile } from "@/hooks/useMobile";
 import { useEnsureContent } from "@/hooks/useNoteContent";
 import { cn } from "@/lib/utils";
-import type { Canvas, VaultData, Note } from "@/types";
+import type { Canvas, Note, VaultData } from "@/types";
 
 const MIN_SIDEBAR = 160;
 const MAX_SIDEBAR = 480;
@@ -157,8 +157,8 @@ export function Layout({
 				// Wait for the heading element to appear in the DOM (renders async),
 				// then scroll to it. Give up after 2 seconds.
 				const tryScroll = () => {
-					const el = container.querySelector<HTMLElement>(`[id="${slug}"]`);
-					if (el) {
+					const el = document.getElementById(slug);
+					if (el && container.contains(el)) {
 						el.scrollIntoView({ behavior: "smooth", block: "start" });
 						return true;
 					}

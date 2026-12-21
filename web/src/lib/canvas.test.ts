@@ -29,6 +29,11 @@ describe("canvasColor", () => {
 	});
 	it("passes hex strings through", () => {
 		expect(canvasColor("#abcdef")).toBe("#abcdef");
+		expect(canvasColor("#abc")).toBe("#abc");
+	});
+	it("rejects non-hex CSS strings", () => {
+		expect(canvasColor("red); background: url(evil)")).toBeUndefined();
+		expect(canvasColor("expression(alert(1))")).toBeUndefined();
 	});
 	it("returns undefined when unset", () => {
 		expect(canvasColor(undefined)).toBeUndefined();

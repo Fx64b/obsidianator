@@ -37,12 +37,26 @@ function utf8(s: string): Uint8Array<ArrayBuffer> {
 	return out;
 }
 
+const MIN_PBKDF2_ITERATIONS = 10_000;
+const MAX_PBKDF2_ITERATIONS = 5_000_000;
+
 // Decrypt an envelope with the given password. Throws on a wrong password
 // (AES-GCM authentication failure) or malformed input.
 export async function decryptEnvelope(
 	env: EncryptedEnvelope,
 	password: string,
 ): Promise<unknown> {
+	if (env.kdf !== "pbkdf2-sha256") {
+		throw new Error(`Unsupported KDF: ${String(env.kdf)}`);
+	}
+	if (
+		!Number.isInteger(env.iterations) ||
+		env.iterations < MIN_PBKDF2_ITERATIONS ||
+		env.iterations > MAX_PBKDF2_ITERATIONS
+	) {
+		throw new Error("Invalid PBKDF2 iteration count");
+	}
+
 	const salt = base64ToBytes(env.salt);
 	const iv = base64ToBytes(env.iv);
 	const ciphertext = base64ToBytes(env.ciphertext);

@@ -187,4 +187,25 @@ func TestRobotsTxt(t *testing.T) {
 	if !strings.Contains(got, "Sitemap: https://example.com/sitemap.xml") {
 		t.Errorf("robots.txt = %q", got)
 	}
+	sanitized := string(RobotsTxt("https://example.com\r\nDisallow: /"))
+	if strings.Contains(sanitized, "\nDisallow:") {
+		t.Errorf("robots.txt allowed CRLF injection: %q", sanitized)
+	}
+}
+
+func TestBuildNotePageStripsDangerousLinksAndRawHTML(t *testing.T) {
+	data := seoTestData()
+	data.Notes = append(data.Notes, vault.Note{
+		ID:      "xss",
+		Title:   "XSS",
+		Content: "[click](javascript:alert(1)) <script>alert(2)</script>",
+	})
+	res := newNoteResolver(data)
+	page := string(BuildNotePage([]byte(testShell), &data.Notes[len(data.Notes)-1], data, res, ""))
+	if strings.Contains(strings.ToLower(page), "javascript:") {
+		t.Errorf("javascript: URL leaked into pre-rendered page:\n%s", page)
+	}
+	if strings.Contains(page, "<script>alert(2)</script>") {
+		t.Errorf("raw script tag leaked into pre-rendered page:\n%s", page)
+	}
 }

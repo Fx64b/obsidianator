@@ -43,8 +43,17 @@ var exportCmd = &cobra.Command{
 		feed, _ := cmd.Flags().GetBool("feed")
 		chunked, _ := cmd.Flags().GetBool("chunked")
 		password, _ := cmd.Flags().GetString("password")
+		if password == "" {
+			password = os.Getenv("OBSIDIANATOR_PASSWORD")
+		}
 
 		baseURL = strings.TrimRight(baseURL, "/")
+		if baseURL != "" {
+			if strings.ContainsAny(baseURL, " \t\r\n") ||
+				(!strings.HasPrefix(baseURL, "http://") && !strings.HasPrefix(baseURL, "https://")) {
+				return fmt.Errorf("--base-url must be an http:// or https:// URL without whitespace")
+			}
+		}
 		if feed && baseURL == "" {
 			return fmt.Errorf("--feed requires --base-url (feeds need absolute URLs)")
 		}
@@ -149,7 +158,7 @@ func init() {
 	exportCmd.Flags().String("base-url", "", "Absolute URL the site will be hosted at (e.g. https://notes.example.com); enables canonical URLs, sitemap.xml and robots.txt")
 	exportCmd.Flags().Bool("feed", false, "Write an RSS feed.xml of the most recently created notes (requires --base-url)")
 	exportCmd.Flags().Bool("chunked", false, "Split vault-data.json into a metadata index plus per-note content chunks (for large vaults)")
-	exportCmd.Flags().String("password", "", "Encrypt the exported vault so it can only be read after entering this password in the browser (client-side AES-256-GCM)")
+	exportCmd.Flags().String("password", "", "Encrypt the exported vault (client-side AES-256-GCM); can also be set via OBSIDIANATOR_PASSWORD")
 	rootCmd.AddCommand(exportCmd)
 
 	serveCmd.Flags().String("host", "127.0.0.1", "Address to bind to (use 0.0.0.0 to expose on the network)")
