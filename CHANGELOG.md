@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.4](https://github.com/Fx64b/obsidianator/compare/v0.2.3...v0.2.4) (2026-12-22)
+
+
+### Features
+
+* add landing page, documentation vault showcase, and Vercel CI/CD pipeline ([4c280d0](https://github.com/Fx64b/obsidianator/commit/4c280d091aad773e9b8f50ea7ecc24020337bf2f))
+* **site:** add landing page and Vercel static deployment config ([4044934](https://github.com/Fx64b/obsidianator/commit/4044934e05a8867e446cddf75071dc85c6746dd2))
+
+
+### Bug Fixes
+
+* **site:** track site/docs/vault-data.json and replace Unicode arrows with SVG icons ([a398392](https://github.com/Fx64b/obsidianator/commit/a39839283fde5e3b74cea28e084903c15339e934))
+* **site:** track site/docs/vault-data.json and use SVG arrow icons ([2603142](https://github.com/Fx64b/obsidianator/commit/260314275041f9d88cddd3ac6f20c9ac008f8bb3))
+* **web:** use relative asset paths so exports work under subpaths ([cf95e2c](https://github.com/Fx64b/obsidianator/commit/cf95e2cb5bbe82d39ce13546cc0d8a57ae13ffcb))
+
 ## [0.2.3](https://github.com/Fx64b/obsidianator/compare/v0.2.2...v0.2.3) (2026-12-21)
 
 
