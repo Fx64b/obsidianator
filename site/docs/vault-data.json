@@ -1,6 +1,6 @@
 {
   "name": "vault",
-  "appVersion": "0.2.3",
+  "appVersion": "0.2.4",
   "notes": [
     {
       "id": "architecture-system-architecture",
@@ -75,7 +75,7 @@
         }
       ],
       "folder": "Architecture",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-21T00:00:00Z"
     },
     {
@@ -139,7 +139,7 @@
         }
       ],
       "folder": "CLI Reference",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-14T00:00:00Z"
     },
     {
@@ -209,7 +209,7 @@
         }
       ],
       "folder": "CLI Reference",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-13T00:00:00Z"
     },
     {
@@ -276,7 +276,7 @@
         }
       ],
       "folder": "CLI Reference",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-12T00:00:00Z"
     },
     {
@@ -332,7 +332,7 @@
         }
       ],
       "folder": "Features",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-17T00:00:00Z"
     },
     {
@@ -389,7 +389,7 @@
         }
       ],
       "folder": "Features",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-16T00:00:00Z"
     },
     {
@@ -469,7 +469,7 @@
         }
       ],
       "folder": "Features",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-15T00:00:00Z"
     },
     {
@@ -524,7 +524,7 @@
         }
       ],
       "folder": "Getting Started",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-10T00:00:00Z"
     },
     {
@@ -583,7 +583,7 @@
         }
       ],
       "folder": "Getting Started",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-11T00:00:00Z"
     },
     {
@@ -644,7 +644,7 @@
         }
       ],
       "folder": "Guides",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-19T00:00:00Z"
     },
     {
@@ -713,7 +713,7 @@
         }
       ],
       "folder": "Guides",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-18T00:00:00Z"
     },
     {
@@ -777,7 +777,7 @@
         }
       ],
       "folder": "Guides",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-20T00:00:00Z"
     },
     {
@@ -860,38 +860,49 @@
         }
       ],
       "folder": "",
-      "modified": "2026-12-22T05:26:14Z",
+      "modified": "2026-12-22T05:28:32Z",
       "created": "2026-12-21T00:00:00Z"
     }
   ],
   "tags": [
-    "cli",
-    "privacy",
-    "features",
-    "graph",
-    "search",
-    "getting-started",
-    "vercel",
-    "docs",
-    "architecture",
-    "go",
-    "export",
-    "canvas",
-    "install",
-    "encryption",
-    "overview",
-    "react",
-    "publishing",
-    "markdown",
     "syntax",
-    "guides",
+    "security",
     "seo",
-    "internals",
+    "overview",
+    "architecture",
+    "export",
+    "search",
+    "install",
+    "docs",
+    "react",
+    "privacy",
+    "canvas",
+    "graph",
+    "getting-started",
+    "guides",
+    "vercel",
+    "publishing",
     "reference",
     "live-reload",
-    "security"
+    "markdown",
+    "encryption",
+    "internals",
+    "go",
+    "cli",
+    "features"
   ],
   "folders": [
+    {
+      "name": "Guides",
+      "path": "Guides",
+      "parent": "",
+      "children": [],
+      "notes": [
+        "guides-password-protection",
+        "guides-publishing-and-seo",
+        "guides-security-model"
+      ]
+    },
     {
       "name": "Architecture",
       "path": "Architecture",
@@ -931,17 +942,6 @@
       "notes": [
         "getting-started-installation",
         "getting-started-quick-start"
-      ]
-    },
-    {
-      "name": "Guides",
-      "path": "Guides",
-      "parent": "",
-      "children": [],
-      "notes": [
-        "guides-password-protection",
-        "guides-publishing-and-seo",
-        "guides-security-model"
       ]
     }
   ],
