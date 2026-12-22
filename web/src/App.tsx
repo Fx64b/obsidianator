@@ -143,8 +143,21 @@ export default function App() {
 		[setActiveTag, setSidebarTab, setSidebarOpen],
 	);
 
+	const [showSlowSpinner, setShowSlowSpinner] = useState(false);
+	const hasSyncedUrlRef = useRef(false);
+
+	useEffect(() => {
+		if (!loading) {
+			setShowSlowSpinner(false);
+			return;
+		}
+		const t = setTimeout(() => setShowSlowSpinner(true), 700);
+		return () => clearTimeout(t);
+	}, [loading]);
+
 	useLayoutEffect(() => {
 		document.documentElement.classList.toggle("dark", dark);
+		document.documentElement.classList.toggle("light", !dark);
 		let style = document.getElementById(
 			"hljs-theme",
 		) as HTMLStyleElement | null;
@@ -163,6 +176,7 @@ export default function App() {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: intentionally runs only on vault load; adding activeNoteId fights the URL-writer effect on back/forward navigation
 	useEffect(() => {
 		if (!vault || vault.notes.length === 0) return;
+		hasSyncedUrlRef.current = true;
 		const urlId = noteIdFromLocation(routing) ?? page.initialNoteId;
 		const fromUrl = urlId ? vault.notes.find((n) => n.id === urlId) : null;
 		if (fromUrl) {
@@ -246,11 +260,19 @@ export default function App() {
 
 	if (loading) {
 		return (
-			<div className="flex h-dvh items-center justify-center bg-background">
-				<div className="flex flex-col items-center gap-3">
-					<div className="h-5 w-5 animate-spin rounded-full border-2 border-foreground border-t-transparent" />
-					<span className="text-sm text-muted-foreground">Loading vault…</span>
-				</div>
+			<div
+				className="app-boot-shimmer flex items-center justify-center"
+				role="status"
+				aria-label="Loading vault"
+			>
+				{showSlowSpinner && (
+					<div className="relative z-10 flex flex-col items-center gap-3 animate-in fade-in duration-200">
+						<div className="h-5 w-5 animate-spin rounded-full border-2 border-foreground/70 border-t-transparent" />
+						<span className="text-xs text-muted-foreground">
+							Loading vault…
+						</span>
+					</div>
+				)}
 			</div>
 		);
 	}
@@ -278,11 +300,20 @@ export default function App() {
 	}
 
 	const v = hydratedVault ?? vault;
+	// On the very first render after vault loads, prefer the URL-addressed note
+	// over any stale localStorage value so the wrong note never flashes for a frame.
+	const initialUrlId = noteIdFromLocation(routing) ?? page.initialNoteId;
+	const resolvedActiveNoteId =
+		!hasSyncedUrlRef.current &&
+		initialUrlId &&
+		v.notes.some((n) => n.id === initialUrlId)
+			? initialUrlId
+			: activeNoteId;
 
 	return (
 		<NoteContentContext.Provider value={{ ensure, ready }}>
 			<TooltipProvider delayDuration={300}>
-				<div className="flex h-dvh flex-col bg-background overflow-hidden">
+				<div className="flex h-dvh flex-col bg-background overflow-hidden animate-in fade-in duration-150">
 					{/* ── Top bar ──────────────────────────────────────────────────── */}
 					<header className="flex h-13 shrink-0 items-center gap-1 overflow-hidden border-b border-border px-2 sm:h-12 sm:gap-2 sm:px-3">
 						{/* Sidebar toggle */}
@@ -452,7 +483,7 @@ export default function App() {
 						rightSidebarOpen={rightSidebarOpen}
 						onRightPanelClose={() => setRightSidebarOpen(false)}
 						isDark={dark}
-						activeNoteId={activeNoteId}
+						activeNoteId={resolvedActiveNoteId}
 						onNoteSelect={(noteId, anchor) => {
 							setActiveNoteId(noteId);
 							setView("notes");
