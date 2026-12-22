@@ -220,9 +220,13 @@ describe("CanvasView", () => {
 				onSelectNote={vi.fn()}
 			/>,
 		);
-		expect(container.querySelector("svg path")).toBeInTheDocument();
+		expect(
+			container.querySelector("svg[data-canvas-edges] path"),
+		).toBeInTheDocument();
 		// arrowhead polygon present for toEnd: arrow
-		expect(container.querySelector("svg polygon")).toBeInTheDocument();
+		expect(
+			container.querySelector("svg[data-canvas-edges] polygon"),
+		).toBeInTheDocument();
 	});
 
 	it("ignores edges referencing missing nodes", () => {
@@ -246,6 +250,21 @@ describe("CanvasView", () => {
 				onSelectNote={vi.fn()}
 			/>,
 		);
-		expect(container.querySelector("svg path")).not.toBeInTheDocument();
+		expect(
+			container.querySelector("svg[data-canvas-edges] path"),
+		).not.toBeInTheDocument();
+	});
+
+	it("renders zoom and fit controls", () => {
+		render(
+			<CanvasView canvas={makeCanvas()} vault={vault} onSelectNote={vi.fn()} />,
+		);
+		expect(screen.getByRole("button", { name: "Zoom in" })).toBeInTheDocument();
+		expect(
+			screen.getByRole("button", { name: "Zoom out" }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("button", { name: "Fit canvas to screen" }),
+		).toBeInTheDocument();
 	});
 });

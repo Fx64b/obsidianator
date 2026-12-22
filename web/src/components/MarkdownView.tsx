@@ -153,6 +153,23 @@ function MermaidBlock({ code }: { code: string }) {
 				if (cancelled) return;
 				if (ref.current) {
 					ref.current.innerHTML = svg;
+					const svgEl = ref.current.querySelector("svg");
+					if (svgEl) {
+						const vb = svgEl
+							.getAttribute("viewBox")
+							?.trim()
+							.split(/\s+/)
+							.map(Number);
+						if (
+							vb &&
+							vb.length === 4 &&
+							vb[2] > 500 &&
+							vb[3] > 0 &&
+							vb[2] / vb[3] > 2.2
+						) {
+							svgEl.style.minWidth = `${Math.min(Math.round(vb[2]), 560)}px`;
+						}
+					}
 					setError(null);
 				}
 			} catch (err) {
@@ -181,7 +198,7 @@ function MermaidBlock({ code }: { code: string }) {
 	return (
 		<div
 			ref={ref}
-			className="my-4 flex justify-center overflow-x-auto [&_svg]:max-w-full [&_svg]:h-auto"
+			className="my-4 overflow-x-auto [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full"
 		/>
 	);
 }
@@ -229,8 +246,8 @@ function CodeBlock({
 					type="button"
 					onClick={handleCopy}
 					className={cn(
-						"flex items-center gap-1 text-[11px] transition-all",
-						"opacity-0 group-hover:opacity-100",
+						"flex items-center gap-1 rounded px-1.5 py-0.5 -mr-1.5 text-[11px] transition-all",
+						"opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100",
 						copied
 							? "text-foreground"
 							: "text-muted-foreground hover:text-foreground",
@@ -633,8 +650,8 @@ export function MarkdownView({
 			{/* Image lightbox */}
 			<Dialog open={!!lightbox} onOpenChange={(o) => !o && setLightbox(null)}>
 				<DialogContent
-					className="w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-2rem)] max-h-[90vh] p-0 overflow-hidden gap-0"
-					showCloseButton={false}
+					className="w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-2rem)] max-h-[90dvh] p-0 overflow-hidden gap-0"
+					showCloseButton
 				>
 					<DialogTitle className="sr-only">{lightbox?.caption}</DialogTitle>
 					{lightbox && (

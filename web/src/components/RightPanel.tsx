@@ -51,6 +51,7 @@ interface RightPanelProps {
 	// sidebar, which has a definite height). The mobile bottom sheet passes a
 	// max-height instead, because a percentage height can't resolve there.
 	scrollClassName?: string;
+	compactGraph?: boolean;
 }
 
 export function RightPanel({
@@ -60,6 +61,7 @@ export function RightPanel({
 	onSelectNote,
 	isDark,
 	scrollClassName = "h-full",
+	compactGraph = false,
 }: RightPanelProps) {
 	const backlinks = note
 		? (note.backlinks
@@ -93,7 +95,7 @@ export function RightPanel({
 									onClick={() => onSelectNote(note.id, `#${h.slug}`)}
 									style={{ paddingLeft: `${(h.level - 1) * 10 + 12}px` }}
 									className={cn(
-										"block w-full py-1 pr-3 text-left text-xs leading-snug break-words transition-colors",
+										"block w-full py-1.5 pr-3 text-left text-xs leading-snug break-words transition-colors sm:py-1",
 										activeHeadingId === h.slug
 											? "font-medium text-foreground"
 											: "text-muted-foreground hover:text-foreground",
@@ -106,10 +108,15 @@ export function RightPanel({
 					)}
 				</PanelSection>
 
-				{/* Local Graph — fixed square */}
+				{/* Local Graph — fixed square on desktop, compact height on mobile */}
 				<PanelSection title="Graph">
 					<div className="p-2">
-						<div className="aspect-square w-full overflow-hidden rounded-md">
+						<div
+							className={cn(
+								"w-full overflow-hidden rounded-md",
+								compactGraph ? "h-44" : "aspect-square",
+							)}
+						>
 							<MiniGraph
 								vault={vault}
 								note={note}

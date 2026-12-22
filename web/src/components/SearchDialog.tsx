@@ -1,5 +1,5 @@
 import Fuse from "fuse.js";
-import { CornerDownLeft, FileText, Search } from "lucide-react";
+import { CornerDownLeft, FileText, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -183,13 +183,13 @@ export function SearchDialog({
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent
-				className="max-w-2xl overflow-hidden p-0 gap-0"
+				className="w-[calc(100vw-1.5rem)] max-w-2xl sm:max-w-2xl top-[10%] translate-y-0 sm:top-1/2 sm:-translate-y-1/2 grid-cols-[minmax(0,1fr)] overflow-hidden p-0 gap-0"
 				showCloseButton={false}
 			>
 				<DialogTitle className="sr-only">Search</DialogTitle>
 
 				{/* Input */}
-				<div className="flex items-center gap-3 border-b border-border px-4 py-3">
+				<div className="flex min-w-0 items-center gap-2 border-b border-border px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
 					<Search className="h-4 w-4 shrink-0 text-muted-foreground" />
 					<input
 						autoFocus
@@ -197,22 +197,30 @@ export function SearchDialog({
 						onChange={(e) => setQuery(e.target.value)}
 						onKeyDown={onKey}
 						placeholder="Search… (try tag:, path:, title:)"
-						className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+						className="flex-1 min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
 					/>
 					{query && (
 						<button
 							type="button"
 							onClick={() => setQuery("")}
-							className="text-xs text-muted-foreground hover:text-foreground"
+							className="shrink-0 px-1.5 py-1 text-xs text-muted-foreground hover:text-foreground"
 						>
 							Clear
 						</button>
 					)}
+					<button
+						type="button"
+						onClick={() => onOpenChange(false)}
+						aria-label="Close search"
+						className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:h-7 sm:w-7"
+					>
+						<X className="h-4 w-4" />
+					</button>
 				</div>
 
 				{/* Results */}
-				<ScrollArea className="max-h-[320px]">
-					<div ref={listRef}>
+				<ScrollArea className="max-h-[min(320px,55dvh)] [&>[data-slot=scroll-area-viewport]>div]:!block [&>[data-slot=scroll-area-viewport]>div]:!min-w-0">
+					<div ref={listRef} className="min-w-0">
 						{results.length === 0 ? (
 							<p className="py-12 text-center text-sm text-muted-foreground">
 								No results for "{query}"
@@ -224,7 +232,7 @@ export function SearchDialog({
 									key={note.id}
 									onClick={() => select(note)}
 									className={cn(
-										"flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors",
+										"flex w-full min-w-0 items-center gap-3 px-3 py-2.5 text-left transition-colors sm:px-4",
 										i === idx ? "bg-accent" : "hover:bg-accent/50",
 									)}
 								>
@@ -248,7 +256,7 @@ export function SearchDialog({
 										})()}
 									</div>
 									{i === idx && (
-										<CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+										<CornerDownLeft className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground sm:block" />
 									)}
 								</button>
 							))
@@ -257,14 +265,14 @@ export function SearchDialog({
 				</ScrollArea>
 
 				{/* Footer */}
-				<div className="flex items-center gap-4 border-t border-border px-4 py-2 text-[10px] text-muted-foreground">
-					<span>
+				<div className="flex items-center gap-4 border-t border-border px-3 py-2 text-[11px] text-muted-foreground sm:px-4 sm:text-[10px]">
+					<span className="hidden sm:inline">
 						<kbd className="font-mono">↑↓</kbd> navigate
 					</span>
-					<span>
+					<span className="hidden sm:inline">
 						<kbd className="font-mono">↵</kbd> open
 					</span>
-					<span>
+					<span className="hidden sm:inline">
 						<kbd className="font-mono">esc</kbd> close
 					</span>
 					<span className="ml-auto">
