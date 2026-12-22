@@ -1,12 +1,32 @@
-import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	ChevronDown,
+	Maximize2,
+	Minus,
+	Plus,
+	Search,
+	SlidersHorizontal,
+	X,
+} from "lucide-react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useMobile } from "@/hooks/useMobile";
 import {
+	boxesOverlap,
+	buildGroupColorMap,
 	type ColorMode,
 	createdBounds,
+	type LabelBox,
+	labelOpacityForScale,
+	nodeGroup,
 	orphanIdSet,
 	visibleAtTime,
 } from "@/lib/graph";
@@ -18,6 +38,7 @@ interface GraphNode {
 	title: string;
 	tags: string[];
 	folder: string;
+	degree: number;
 	val: number;
 	// Preserved positions across remounts
 	x?: number;
@@ -27,8 +48,8 @@ interface GraphNode {
 }
 
 interface GraphLink {
-	source: string;
-	target: string;
+	source: string | GraphNode;
+	target: string | GraphNode;
 }
 
 interface GraphViewProps {
@@ -38,16 +59,26 @@ interface GraphViewProps {
 	isDark?: boolean;
 }
 
-// Deterministic hue from a string (folder name / tag)
-function stringToHue(s: string): number {
-	let h = 0;
-	for (let i = 0; i < s.length; i++)
-		h = (h * 31 + s.charCodeAt(i)) & 0xffffffff;
-	return Math.abs(h) % 360;
+const MAX_LABEL_CHARS = 28;
+
+function truncateLabel(title: string, full: boolean): string {
+	if (full || title.length <= MAX_LABEL_CHARS) return title;
+	return `${title.slice(0, MAX_LABEL_CHARS - 1).trimEnd()}…`;
 }
 
-function hslColor(hue: number, dark: boolean): string {
-	return dark ? `hsl(${hue},55%,62%)` : `hsl(${hue},55%,48%)`;
+function nodeRadius(
+	degree: number,
+	isSelected: boolean,
+	isHovered: boolean,
+): number {
+	const base = 3 + Math.min(Math.sqrt(degree) * 1.15, 4.4);
+	if (isHovered) return base + 1;
+	if (isSelected) return base + 0.6;
+	return base;
+}
+
+function linkEndpointId(endpoint: string | GraphNode): string {
+	return typeof endpoint === "string" ? endpoint : endpoint.id;
 }
 
 // Stable position cache so the simulation doesn't restart from scratch on remount
@@ -63,29 +94,41 @@ export function GraphView({
 	const fgRef = useRef<ForceGraphMethods | undefined>(undefined);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const hasFittedRef = useRef(false);
 	const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
 	const [filtersOpen, setFiltersOpen] = useState(() => !isMobile);
 	const [tagSearch, setTagSearch] = useState("");
 	const [activeTag, setActiveTag] = useState<string | null>(null);
 	const [tagsOpen, setTagsOpen] = useState(() => !isMobile);
-	const [colorMode, setColorMode] = useState<ColorMode>("folder");
+	const [colorMode, setColorMode] = useState<ColorMode>("none");
 	const [orphansOnly, setOrphansOnly] = useState(false);
 	const [timeEnabled, setTimeEnabled] = useState(false);
 	const [timeFrac, setTimeFrac] = useState(1);
+	const [hoveredId, setHoveredId] = useState<string | null>(null);
 	const searchRef = useRef<HTMLInputElement>(null);
 
 	useEffect(() => {
 		setFiltersOpen(!isMobile);
 	}, [isMobile]);
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const el = containerRef.current;
 		if (!el) return;
+		const updateSize = (width: number, height: number) => {
+			if (width > 0 && height > 0) {
+				setDimensions((prev) => {
+					if (prev.width === width && prev.height === height) return prev;
+					hasFittedRef.current = false;
+					return { width, height };
+				});
+			}
+		};
+		updateSize(el.clientWidth, el.clientHeight);
 		const ro = new ResizeObserver((entries) => {
 			clearTimeout(timerRef.current);
 			timerRef.current = setTimeout(() => {
 				const { width, height } = entries[0].contentRect;
-				setDimensions({ width, height });
+				updateSize(width, height);
 			}, 60);
 		});
 		ro.observe(el);
@@ -95,28 +138,21 @@ export function GraphView({
 		};
 	}, []);
 
-	// Color groups for the active color mode: top-level folder or first tag.
+	// Curated color groups when the user opts into folder or tag coloring.
 	const colorGroups = useMemo(() => {
-		const map = new Map<string, string>();
-		for (const note of vault.notes) {
-			const g =
-				colorMode === "tag"
-					? (note.tags[0] ?? "")
-					: note.folder
-						? note.folder.split("/")[0]
-						: "";
-			if (g && !map.has(g)) map.set(g, hslColor(stringToHue(g), isDark));
-		}
-		return map;
+		if (colorMode === "none") return new Map<string, string>();
+		return buildGroupColorMap(
+			vault.notes.map((n) => nodeGroup(n, colorMode)),
+			isDark,
+		);
 	}, [vault.notes, colorMode, isDark]);
 
 	const groupOfNode = useCallback(
-		(n: GraphNode) =>
-			colorMode === "tag"
-				? (n.tags[0] ?? "")
-				: n.folder
-					? n.folder.split("/")[0]
-					: "",
+		(n: GraphNode) => {
+			if (colorMode === "none") return "";
+			if (colorMode === "tag") return n.tags[0] ?? "";
+			return n.folder ? n.folder.split("/")[0] : "";
+		},
 		[colorMode],
 	);
 
@@ -149,7 +185,7 @@ export function GraphView({
 		if (activeTag && !allTags.includes(activeTag)) setActiveTag(null);
 	}, [allTags, activeTag]);
 
-	// Build graph data — restore cached positions for stable simulation
+	// Build graph data - restore cached positions for stable simulation
 	const graphData = useMemo(() => {
 		const visibleIds = new Set(
 			vault.notes
@@ -159,23 +195,30 @@ export function GraphView({
 				.map((n) => n.id),
 		);
 
+		const degreeMap = new Map<string, number>();
+		const links: GraphLink[] = [];
+		for (const e of vault.edges) {
+			if (!visibleIds.has(e.source) || !visibleIds.has(e.target)) continue;
+			links.push({ source: e.source, target: e.target });
+			degreeMap.set(e.source, (degreeMap.get(e.source) ?? 0) + 1);
+			degreeMap.set(e.target, (degreeMap.get(e.target) ?? 0) + 1);
+		}
+
 		const nodes: GraphNode[] = vault.notes
 			.filter((n) => visibleIds.has(n.id))
 			.map((n) => {
 				const cached = positionCache.get(n.id);
+				const degree = degreeMap.get(n.id) ?? 0;
 				return {
 					id: n.id,
 					title: n.title,
 					tags: n.tags,
 					folder: n.folder,
-					val: 1 + n.backlinks.length * 0.5,
+					degree,
+					val: 1 + Math.sqrt(degree),
 					...(cached ?? {}),
 				};
 			});
-
-		const links: GraphLink[] = vault.edges
-			.filter((e) => visibleIds.has(e.source) && visibleIds.has(e.target))
-			.map((e) => ({ source: e.source, target: e.target }));
 
 		return { nodes, links };
 	}, [
@@ -187,6 +230,98 @@ export function GraphView({
 		timeThreshold,
 	]);
 
+	// Direct neighbor lookup for Obsidian-style hover focus & dimming.
+	const neighborsById = useMemo(() => {
+		const map = new Map<string, Set<string>>();
+		for (const l of graphData.links) {
+			const s = linkEndpointId(l.source);
+			const t = linkEndpointId(l.target);
+			let sSet = map.get(s);
+			if (!sSet) {
+				sSet = new Set();
+				map.set(s, sSet);
+			}
+			sSet.add(t);
+			let tSet = map.get(t);
+			if (!tSet) {
+				tSet = new Set();
+				map.set(t, tSet);
+			}
+			tSet.add(s);
+		}
+		return map;
+	}, [graphData.links]);
+
+	// Tune d3-force parameters for airy, Obsidian-like spacing so nodes and
+	// labels breathe naturally and orphans gently orbit near the center.
+	useEffect(() => {
+		const fg = fgRef.current;
+		if (!fg || graphData.nodes.length === 0) return;
+
+		const charge = fg.d3Force("charge");
+		if (charge && typeof charge.strength === "function") {
+			charge.strength(-180);
+		}
+
+		const link = fg.d3Force("link");
+		if (link && typeof link.distance === "function") {
+			link.distance(84);
+		}
+
+		// Soft gravity toward origin keeps disconnected/orphan notes inside the
+		// viewport without cramping connected clusters.
+		let simNodes: { x?: number; y?: number; vx?: number; vy?: number }[] = [];
+		const centerPull = (alpha: number) => {
+			const k = 0.045 * alpha;
+			for (const n of simNodes) {
+				if (n.x != null) n.vx = (n.vx ?? 0) - n.x * k;
+				if (n.y != null) n.vy = (n.vy ?? 0) - n.y * k;
+			}
+		};
+		centerPull.initialize = (
+			nodes: { x?: number; y?: number; vx?: number; vy?: number }[],
+		) => {
+			simNodes = nodes;
+		};
+		fg.d3Force("radialCenter", centerPull);
+
+		hasFittedRef.current = false;
+		fg.d3ReheatSimulation();
+	}, [graphData]);
+
+	const fitGraph = useCallback(
+		(duration = 320) => {
+			const fg = fgRef.current;
+			if (!fg || graphData.nodes.length === 0) return;
+			// Reserve extra padding so wide labels on outer nodes don't clip at
+			// viewport edges, and on desktop nudge the graph right of the floating
+			// 220px filter panel so leftmost nodes stay unobstructed.
+			const padding = isMobile ? 84 : 120;
+			fg.zoomToFit(duration, padding);
+			if (!isMobile && filtersOpen) {
+				setTimeout(
+					() => {
+						const current = fgRef.current;
+						if (!current) return;
+						const zoom = current.zoom() || 1;
+						const { x, y } = current.centerAt();
+						current.centerAt(x - 105 / zoom, y, Math.min(duration, 200));
+					},
+					Math.max(duration, 40),
+				);
+			}
+		},
+		[isMobile, filtersOpen, graphData.nodes.length],
+	);
+
+	const zoomBy = useCallback((factor: number) => {
+		const fg = fgRef.current;
+		if (!fg) return;
+		const current = fg.zoom();
+		const next = Math.min(Math.max(current * factor, 0.2), 8);
+		fg.zoom(next, 180);
+	}, []);
+
 	// Save node positions to cache on each tick so remounts restore positions
 	const onEngineTick = useCallback(() => {
 		for (const node of graphData.nodes) {
@@ -196,6 +331,30 @@ export function GraphView({
 		}
 	}, [graphData.nodes]);
 
+	const onEngineStop = useCallback(() => {
+		if (!hasFittedRef.current && graphData.nodes.length > 0) {
+			hasFittedRef.current = true;
+			fitGraph(260);
+		}
+	}, [fitGraph, graphData.nodes.length]);
+
+	useEffect(() => {
+		if (
+			hasFittedRef.current ||
+			graphData.nodes.length === 0 ||
+			dimensions.width === 0
+		) {
+			return;
+		}
+		const t = setTimeout(() => {
+			if (!hasFittedRef.current) {
+				hasFittedRef.current = true;
+				fitGraph(220);
+			}
+		}, 120);
+		return () => clearTimeout(t);
+	}, [dimensions.width, fitGraph, graphData.nodes.length]);
+
 	const handleNodeClick = useCallback(
 		(node: GraphNode) => {
 			const note = vault.notes.find((n) => n.id === node.id);
@@ -204,20 +363,235 @@ export function GraphView({
 		[vault, onSelectNote],
 	);
 
-	const nodeColor = useCallback(
-		(node: object) => {
-			const n = node as GraphNode;
-			if (selectedNote?.id === n.id) return isDark ? "#ffffff" : "#09090b";
-			return (
-				colorGroups.get(groupOfNode(n)) ?? (isDark ? "#52525b" : "#a1a1aa")
-			);
+	const handleNodeHover = useCallback((node: object | null) => {
+		setHoveredId(node ? (node as GraphNode).id : null);
+	}, []);
+
+	const isNeighborOfHover = useCallback(
+		(id: string) => {
+			if (!hoveredId) return false;
+			if (id === hoveredId) return true;
+			return neighborsById.get(hoveredId)?.has(id) ?? false;
 		},
-		[selectedNote, isDark, colorGroups, groupOfNode],
+		[hoveredId, neighborsById],
 	);
 
-	const nodeLabel = useCallback(
-		(node: object) => (node as GraphNode).title,
-		[],
+	const linkColor = useCallback(
+		(link: object) => {
+			const l = link as GraphLink;
+			const s = linkEndpointId(l.source);
+			const t = linkEndpointId(l.target);
+			if (hoveredId) {
+				if (s === hoveredId || t === hoveredId) {
+					return isDark
+						? "rgba(167, 139, 250, 0.72)"
+						: "rgba(124, 58, 237, 0.62)";
+				}
+				return isDark ? "rgba(255, 255, 255, 0.035)" : "rgba(9, 9, 11, 0.035)";
+			}
+			return isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(9, 9, 11, 0.13)";
+		},
+		[hoveredId, isDark],
+	);
+
+	const linkWidth = useCallback(
+		(link: object) => {
+			if (!hoveredId) return 0.9;
+			const l = link as GraphLink;
+			const s = linkEndpointId(l.source);
+			const t = linkEndpointId(l.target);
+			return s === hoveredId || t === hoveredId ? 1.5 : 0.7;
+		},
+		[hoveredId],
+	);
+
+	// Draw nodes only here; labels are drawn in a dedicated top pass in
+	// onRenderFramePost so edges never cut through text and overlapping labels
+	// are culled cleanly in screen space.
+	const drawNode = useCallback(
+		(node: object, ctx: CanvasRenderingContext2D, globalScale: number) => {
+			const n = node as GraphNode & { x?: number; y?: number };
+			if (n.x == null || n.y == null) return;
+
+			const isSelected = selectedNote?.id === n.id;
+			const isHovered = hoveredId === n.id;
+			const isNeighbor = hoveredId !== null && isNeighborOfHover(n.id);
+			const isDimmed = hoveredId !== null && !isNeighbor;
+
+			const r = nodeRadius(n.degree, isSelected, isHovered);
+			const accent = isDark ? "#a78bfa" : "#7c3aed";
+			const neutral = isDark ? "#a1a1aa" : "#71717a";
+			const neighborNeutral = isDark ? "#f4f4f5" : "#18181b";
+
+			let fill = colorGroups.get(groupOfNode(n)) ?? neutral;
+			if (isHovered || isSelected) {
+				fill = accent;
+			} else if (isNeighbor && colorMode === "none") {
+				fill = neighborNeutral;
+			}
+
+			ctx.save();
+			if (isDimmed) ctx.globalAlpha = 0.16;
+
+			// Soft focus ring on hovered or active note, matching Obsidian's highlight.
+			if (isHovered || isSelected) {
+				ctx.beginPath();
+				ctx.arc(n.x, n.y, r + 2.6 / Math.max(globalScale, 0.8), 0, 2 * Math.PI);
+				ctx.fillStyle = isDark
+					? "rgba(167, 139, 250, 0.22)"
+					: "rgba(124, 58, 237, 0.16)";
+				ctx.fill();
+			}
+
+			ctx.beginPath();
+			ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
+			ctx.fillStyle = fill;
+			ctx.fill();
+
+			ctx.restore();
+		},
+		[
+			selectedNote?.id,
+			hoveredId,
+			isNeighborOfHover,
+			isDark,
+			colorGroups,
+			groupOfNode,
+			colorMode,
+		],
+	);
+
+	const paintPointerArea = useCallback(
+		(
+			node: object,
+			paintColor: string,
+			ctx: CanvasRenderingContext2D,
+			globalScale: number,
+		) => {
+			const n = node as GraphNode & { x?: number; y?: number };
+			if (n.x == null || n.y == null) return;
+			const r =
+				nodeRadius(n.degree, selectedNote?.id === n.id, hoveredId === n.id) +
+				Math.max(4, 6 / globalScale);
+			ctx.beginPath();
+			ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
+			ctx.fillStyle = paintColor;
+			ctx.fill();
+		},
+		[selectedNote?.id, hoveredId],
+	);
+
+	// Top-layer label pass with screen-space collision avoidance and smooth
+	// zoom-dependent fade.
+	const drawLabels = useCallback(
+		(ctx: CanvasRenderingContext2D, globalScale: number) => {
+			const baseAlpha = labelOpacityForScale(globalScale);
+			const fontSize = 11.5 / globalScale;
+			const padX = 7 / globalScale;
+			const padY = 4 / globalScale;
+			const offsetY = 4.5 / globalScale;
+			const haloWidth = 3 / globalScale;
+			const bgHalo = isDark
+				? "rgba(9, 9, 11, 0.82)"
+				: "rgba(255, 255, 255, 0.88)";
+
+			// Priority order: hovered -> hover neighbors -> selected -> highest degree.
+			const prioritized = [...graphData.nodes].sort((a, b) => {
+				const score = (n: GraphNode) => {
+					if (n.id === hoveredId) return 4;
+					if (hoveredId && isNeighborOfHover(n.id)) return 3;
+					if (n.id === selectedNote?.id) return 2;
+					return 1;
+				};
+				const diff = score(b) - score(a);
+				if (diff !== 0) return diff;
+				return b.degree - a.degree;
+			});
+
+			const nodeMargin = 3 / globalScale;
+			const nodeBoxes: { id: string; box: LabelBox }[] = [];
+			for (const n of graphData.nodes) {
+				if (n.x == null || n.y == null) continue;
+				const r =
+					nodeRadius(n.degree, n.id === selectedNote?.id, n.id === hoveredId) +
+					nodeMargin;
+				nodeBoxes.push({
+					id: n.id,
+					box: {
+						left: n.x - r,
+						right: n.x + r,
+						top: n.y - r,
+						bottom: n.y + r,
+					},
+				});
+			}
+
+			const placed: LabelBox[] = [];
+
+			ctx.save();
+			ctx.textAlign = "center";
+			ctx.textBaseline = "top";
+
+			for (const n of prioritized) {
+				if (n.x == null || n.y == null) continue;
+
+				const isHovered = n.id === hoveredId;
+				const isNeighbor = hoveredId !== null && isNeighborOfHover(n.id);
+				const isSelected = n.id === selectedNote?.id;
+				const isFocused = isHovered || isNeighbor || isSelected;
+
+				let alpha = baseAlpha;
+				if (hoveredId) {
+					alpha = isHovered ? 1 : isNeighbor ? 0.92 : baseAlpha * 0.14;
+				} else if (isSelected) {
+					alpha = 0.95;
+				}
+				if (alpha <= 0.04) continue;
+
+				const text = truncateLabel(n.title, isHovered || isSelected);
+				const weight = isHovered || isSelected ? "600" : "400";
+				ctx.font = `${weight} ${fontSize}px "Geist", -apple-system, BlinkMacSystemFont, sans-serif`;
+
+				const r = nodeRadius(n.degree, isSelected, isHovered);
+				const labelY = n.y + r + offsetY;
+				const width = ctx.measureText(text).width;
+				const box: LabelBox = {
+					left: n.x - width / 2 - padX,
+					right: n.x + width / 2 + padX,
+					top: labelY - padY / 2,
+					bottom: labelY + fontSize + padY,
+				};
+
+				// Never let labels collide with other labels or neighboring node dots
+				// (except the hovered node always renders).
+				if (!isHovered) {
+					const hitsLabel = placed.some((b) => boxesOverlap(b, box));
+					const hitsOtherNode = nodeBoxes.some(
+						(nb) => nb.id !== n.id && boxesOverlap(nb.box, box),
+					);
+					if (hitsLabel || hitsOtherNode) continue;
+				}
+				placed.push(box);
+
+				ctx.globalAlpha = alpha;
+				ctx.lineWidth = haloWidth;
+				ctx.lineJoin = "round";
+				ctx.strokeStyle = bgHalo;
+				ctx.strokeText(text, n.x, labelY);
+
+				ctx.fillStyle = isFocused
+					? isDark
+						? "#fafafa"
+						: "#09090b"
+					: isDark
+						? "#d4d4d8"
+						: "#3f3f46";
+				ctx.fillText(text, n.x, labelY);
+			}
+
+			ctx.restore();
+		},
+		[graphData.nodes, hoveredId, isNeighborOfHover, selectedNote?.id, isDark],
 	);
 
 	// Legend entries for the active color mode, capped so a tag-heavy vault
@@ -244,45 +618,19 @@ export function GraphView({
 					graphData={graphData}
 					width={dimensions.width}
 					height={dimensions.height}
-					nodeLabel={nodeLabel}
-					nodeColor={nodeColor}
-					nodeRelSize={5}
-					linkColor={() => (isDark ? "#27272a" : "#e4e4e7")}
-					linkWidth={1}
+					nodeLabel={() => ""}
+					linkColor={linkColor}
+					linkWidth={linkWidth}
 					onNodeClick={handleNodeClick as (node: object) => void}
+					onNodeHover={handleNodeHover}
 					backgroundColor="transparent"
+					warmupTicks={80}
+					d3VelocityDecay={0.35}
 					onEngineTick={onEngineTick}
-					nodeCanvasObject={(node, ctx, globalScale) => {
-						const n = node as GraphNode & { x: number; y: number };
-						const isSelected = selectedNote?.id === n.id;
-						const r = (isSelected ? 6 : 4) + n.val;
-						const fill = isSelected
-							? isDark
-								? "#ffffff"
-								: "#09090b"
-							: (colorGroups.get(groupOfNode(n)) ??
-								(isDark ? "#52525b" : "#a1a1aa"));
-
-						ctx.beginPath();
-						ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
-						ctx.fillStyle = fill;
-						ctx.fill();
-
-						if (isSelected) {
-							ctx.strokeStyle = fill;
-							ctx.lineWidth = 2;
-							ctx.stroke();
-						}
-
-						if (globalScale >= 1.5 || isSelected) {
-							const label = n.title;
-							const fontSize = Math.max(8, 12 / globalScale);
-							ctx.font = `${fontSize}px Inter, sans-serif`;
-							ctx.fillStyle = isDark ? "#fafafa" : "#09090b";
-							ctx.textAlign = "center";
-							ctx.fillText(label, n.x, n.y + r + fontSize);
-						}
-					}}
+					onEngineStop={onEngineStop}
+					nodeCanvasObject={drawNode}
+					nodePointerAreaPaint={paintPointerArea}
+					onRenderFramePost={drawLabels}
 				/>
 
 				{/* Filter panel (collapsible pill on mobile so graph stays unobstructed) */}
@@ -295,7 +643,10 @@ export function GraphView({
 					>
 						<SlidersHorizontal className="h-3.5 w-3.5" />
 						<span>Filters</span>
-						{(activeTag || orphansOnly || timeEnabled) && (
+						{(activeTag ||
+							orphansOnly ||
+							timeEnabled ||
+							colorMode !== "none") && (
 							<span className="h-1.5 w-1.5 rounded-full bg-foreground" />
 						)}
 					</button>
@@ -322,10 +673,10 @@ export function GraphView({
 						<div className="rounded-md border border-border bg-background/90 backdrop-blur-sm px-2.5 py-2 shadow-sm space-y-2">
 							<div className="flex items-center justify-between gap-2">
 								<span className="text-[10px] font-medium text-muted-foreground">
-									Color by
+									Color
 								</span>
 								<div className="flex items-center rounded border border-border p-0.5">
-									{(["folder", "tag"] as const).map((m) => (
+									{(["none", "folder", "tag"] as const).map((m) => (
 										<button
 											type="button"
 											key={m}
@@ -413,7 +764,7 @@ export function GraphView({
 							)}
 						</div>
 
-						{/* Tag filter chips — collapsible, scrollable */}
+						{/* Tag filter chips - collapsible, scrollable */}
 						{allTags.length > 0 && (
 							<div className="rounded-md border border-border bg-background/90 backdrop-blur-sm shadow-sm overflow-hidden">
 								<button
@@ -472,9 +823,37 @@ export function GraphView({
 					</div>
 				)}
 
-				{/* Legend — folder colors */}
+				{/* Zoom & fit controls */}
+				<div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-md border border-border bg-background/90 p-1 shadow-sm backdrop-blur-sm sm:bottom-4 sm:left-4">
+					<button
+						type="button"
+						onClick={() => zoomBy(1.35)}
+						aria-label="Zoom in"
+						className="flex h-8 w-8 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+					>
+						<Plus className="h-4 w-4" />
+					</button>
+					<button
+						type="button"
+						onClick={() => zoomBy(1 / 1.35)}
+						aria-label="Zoom out"
+						className="flex h-8 w-8 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+					>
+						<Minus className="h-4 w-4" />
+					</button>
+					<button
+						type="button"
+						onClick={() => fitGraph()}
+						aria-label="Fit graph to screen"
+						className="flex h-8 w-8 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+					>
+						<Maximize2 className="h-3.5 w-3.5" />
+					</button>
+				</div>
+
+				{/* Legend */}
 				<div className="pointer-events-none absolute bottom-3 right-3 rounded-md border border-border bg-background/90 px-2.5 py-1.5 text-[11px] text-muted-foreground backdrop-blur-sm max-w-[200px] sm:bottom-4 sm:right-4 sm:px-3 sm:py-2 sm:text-xs">
-					<p className={cn(!isMobile && "mb-1.5")}>
+					<p className={cn(!isMobile && legendEntries.length > 0 && "mb-1.5")}>
 						{graphData.nodes.length} / {vault.notes.length} notes -{" "}
 						{graphData.links.length} links
 					</p>
