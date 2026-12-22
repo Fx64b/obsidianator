@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.7](https://github.com/Fx64b/obsidianator/compare/v0.2.6...v0.2.7) (2026-12-22)
+
+
+### Bug Fixes
+
+* **web:** prevent plaintext and loading blinks on exported note pages ([afe3a68](https://github.com/Fx64b/obsidianator/commit/afe3a68ac3956726ea6a4e2318c1d64bca108d37))
+* **web:** prevent plaintext and loading blinks on exported note pages ([5d5cd9c](https://github.com/Fx64b/obsidianator/commit/5d5cd9cbe603d54f231425600229ed468b0516ce))
+
 ## [0.2.6](https://github.com/Fx64b/obsidianator/compare/v0.2.5...v0.2.6) (2026-12-22)
 
 
