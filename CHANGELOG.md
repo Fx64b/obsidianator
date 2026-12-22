@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.6](https://github.com/Fx64b/obsidianator/compare/v0.2.5...v0.2.6) (2026-12-22)
+
+
+### Bug Fixes
+
+* **site:** prevent plaintext flash when switching showcase tabs ([b5f1730](https://github.com/Fx64b/obsidianator/commit/b5f17301f0dd75c9ce77f1f2b67c4b12987d784d))
+* **site:** prevent plaintext flash when switching showcase tabs ([eb3e18d](https://github.com/Fx64b/obsidianator/commit/eb3e18de6909403d427a158ea4a6ab4035c78e2d))
+* **web:** redesign graph view to match Obsidian styling and prevent label overlap ([314cff9](https://github.com/Fx64b/obsidianator/commit/314cff9fb52f992ee988de0849f83861343ab339))
+* **web:** redesign graph view to match Obsidian styling and prevent label overlap ([79962b4](https://github.com/Fx64b/obsidianator/commit/79962b48a47665774089ab424017b49b4af8202e))
+
 ## [0.2.5](https://github.com/Fx64b/obsidianator/compare/v0.2.4...v0.2.5) (2026-12-22)
 
 
