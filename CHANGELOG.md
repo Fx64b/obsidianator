@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.5](https://github.com/Fx64b/obsidianator/compare/v0.2.4...v0.2.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* **web:** improve mobile readiness across landing page and docs viewer ([6fa17e4](https://github.com/Fx64b/obsidianator/commit/6fa17e4661e16ef9a4650f6c708e2f022f8efc35))
+* **web:** improve mobile readiness across landing page and docs viewer ([293ea9e](https://github.com/Fx64b/obsidianator/commit/293ea9e1b18ea4a34a60771bd572c3f5e23a1435))
+
 ## [0.2.4](https://github.com/Fx64b/obsidianator/compare/v0.2.3...v0.2.4) (2026-12-22)
 
 
