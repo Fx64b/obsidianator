@@ -285,13 +285,21 @@
               </div>
               <div class="browser-spacer" aria-hidden="true"></div>
             </div>
-            <iframe
-              id="showcase-iframe"
-              class="showcase-iframe"
-              src="./docs/welcome.html"
-              title="Live Obsidianator documentation vault"
-              loading="lazy"
-            ></iframe>
+            <div class="showcase-stage is-loading" id="showcase-stage">
+              <div class="showcase-shimmer" aria-hidden="true"></div>
+              <iframe
+                id="showcase-iframe"
+                class="showcase-iframe"
+                src="./docs/welcome.html"
+                title="Live Obsidianator documentation vault"
+              ></iframe>
+              <noscript>
+                <style>
+                  .showcase-stage.is-loading .showcase-iframe { opacity: 1; }
+                  .showcase-shimmer { display: none; }
+                </style>
+              </noscript>
+            </div>
           </div>
 
           <p class="showcase-caption">
