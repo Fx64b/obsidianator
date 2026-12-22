@@ -246,7 +246,7 @@ export default function App() {
 
 	if (loading) {
 		return (
-			<div className="flex h-screen items-center justify-center bg-background">
+			<div className="flex h-dvh items-center justify-center bg-background">
 				<div className="flex flex-col items-center gap-3">
 					<div className="h-5 w-5 animate-spin rounded-full border-2 border-foreground border-t-transparent" />
 					<span className="text-sm text-muted-foreground">Loading vault…</span>
@@ -263,7 +263,7 @@ export default function App() {
 
 	if (error || !vault) {
 		return (
-			<div className="flex h-screen items-center justify-center bg-background">
+			<div className="flex h-dvh items-center justify-center bg-background px-4">
 				<div className="max-w-sm space-y-2 text-center">
 					<p className="font-medium">Failed to load vault</p>
 					<p className="text-sm text-muted-foreground">
@@ -282,16 +282,17 @@ export default function App() {
 	return (
 		<NoteContentContext.Provider value={{ ensure, ready }}>
 			<TooltipProvider delayDuration={300}>
-				<div className="flex h-screen flex-col bg-background overflow-hidden">
+				<div className="flex h-dvh flex-col bg-background overflow-hidden">
 					{/* ── Top bar ──────────────────────────────────────────────────── */}
-					<header className="flex h-12 shrink-0 items-center gap-1 overflow-hidden border-b border-border px-2 sm:gap-2 sm:px-3">
+					<header className="flex h-13 shrink-0 items-center gap-1 overflow-hidden border-b border-border px-2 sm:h-12 sm:gap-2 sm:px-3">
 						{/* Sidebar toggle */}
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<button
 									type="button"
 									onClick={() => setSidebarOpen((v) => !v)}
-									className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+									aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+									className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:h-7 sm:w-7"
 								>
 									<PanelLeft className="h-4 w-4" />
 								</button>
@@ -308,7 +309,8 @@ export default function App() {
 									type="button"
 									onClick={goBack}
 									disabled={!canBack}
-									className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-30 disabled:pointer-events-none"
+									aria-label="Go back"
+									className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-30 disabled:pointer-events-none sm:flex"
 								>
 									<ChevronLeft className="h-4 w-4" />
 								</button>
@@ -323,7 +325,8 @@ export default function App() {
 									type="button"
 									onClick={goForward}
 									disabled={!canFwd}
-									className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-30 disabled:pointer-events-none"
+									aria-label="Go forward"
+									className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-30 disabled:pointer-events-none sm:flex"
 								>
 									<ChevronRight className="h-4 w-4" />
 								</button>
@@ -346,14 +349,14 @@ export default function App() {
 							{vault.name && (
 								<>
 									<span className="hidden text-border sm:inline">/</span>
-									<span className="max-w-[120px] truncate text-sm text-muted-foreground sm:max-w-[160px]">
+									<span className="max-w-[96px] truncate text-sm text-muted-foreground sm:max-w-[160px]">
 										{vault.name}
 									</span>
 								</>
 							)}
 						</div>
 
-						<div className="min-w-[8px] flex-1" />
+						<div className="min-w-[4px] flex-1" />
 
 						{/* View toggle — segmented control */}
 						<div className="flex shrink-0 items-center rounded-md border border-border bg-muted p-0.5">
@@ -362,8 +365,10 @@ export default function App() {
 									type="button"
 									key={v}
 									onClick={() => setView(v)}
+									aria-label={v === "notes" ? "Notes view" : "Graph view"}
+									aria-pressed={view === v}
 									className={cn(
-										"flex h-6 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-all",
+										"flex h-8 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-all sm:h-6",
 										view === v
 											? "bg-background text-foreground shadow-sm"
 											: "text-muted-foreground hover:text-foreground",
@@ -383,7 +388,8 @@ export default function App() {
 						<button
 							type="button"
 							onClick={() => setSearchOpen(true)}
-							className="flex h-7 shrink-0 items-center gap-2 rounded-md border border-border bg-background px-2 text-xs text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground sm:px-2.5"
+							aria-label="Search notes"
+							className="flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-md border border-border bg-background text-xs text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground sm:h-7 sm:w-auto sm:px-2.5"
 						>
 							<Search className="h-3.5 w-3.5" />
 							<span className="hidden sm:inline">Search…</span>
@@ -398,7 +404,10 @@ export default function App() {
 								<button
 									type="button"
 									onClick={() => setDark((d) => !d)}
-									className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+									aria-label={
+										dark ? "Switch to light mode" : "Switch to dark mode"
+									}
+									className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:h-7 sm:w-7"
 								>
 									{dark ? (
 										<Sun className="h-4 w-4" />
@@ -418,7 +427,12 @@ export default function App() {
 								<button
 									type="button"
 									onClick={() => setRightSidebarOpen((v) => !v)}
-									className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+									aria-label={
+										rightSidebarOpen
+											? "Hide details panel"
+											: "Show details panel"
+									}
+									className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:h-7 sm:w-7"
 								>
 									<PanelRight className="h-4 w-4" />
 								</button>

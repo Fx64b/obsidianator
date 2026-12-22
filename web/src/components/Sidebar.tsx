@@ -26,6 +26,7 @@ interface SidebarProps {
 	onTagChange: (tag: string | null) => void;
 	activeCanvasId?: string | null;
 	onSelectCanvas?: (canvas: Canvas) => void;
+	onClose?: () => void;
 }
 
 function folderContainsNote(
@@ -174,6 +175,7 @@ export function Sidebar({
 	onTagChange,
 	activeCanvasId,
 	onSelectCanvas,
+	onClose,
 }: SidebarProps) {
 	const [filter, setFilter] = useState("");
 	const [tagFilter, setTagFilter] = useState("");
@@ -230,14 +232,14 @@ export function Sidebar({
 	return (
 		<div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
 			{/* Tab bar */}
-			<div className="flex shrink-0 border-b border-sidebar-border">
+			<div className="flex shrink-0 items-center border-b border-sidebar-border">
 				{(["files", "tags"] as const).map((t) => (
 					<button
 						type="button"
 						key={t}
 						onClick={() => onTabChange(t)}
 						className={cn(
-							"flex-1 py-2 text-[11px] font-medium capitalize transition-colors",
+							"flex-1 py-2.5 text-xs font-medium capitalize transition-colors sm:py-2 sm:text-[11px]",
 							tab === t
 								? "text-foreground border-b-2 border-foreground -mb-px"
 								: "text-muted-foreground hover:text-foreground",
@@ -246,19 +248,29 @@ export function Sidebar({
 						{t}
 					</button>
 				))}
+				{onClose && (
+					<button
+						type="button"
+						onClick={onClose}
+						aria-label="Close sidebar"
+						className="mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+					>
+						<X className="h-4 w-4" />
+					</button>
+				)}
 			</div>
 
 			{/* Filter input — files tab */}
 			{tab === "files" && (
 				<div className="shrink-0 px-2 py-1.5 border-b border-sidebar-border">
-					<div className="flex items-center gap-1.5 rounded-md bg-sidebar-accent/40 px-2 py-1">
-						<Search className="h-3 w-3 shrink-0 text-muted-foreground/60" />
+					<div className="flex items-center gap-1.5 rounded-md bg-sidebar-accent/40 px-2 py-1.5 sm:py-1">
+						<Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 sm:h-3 sm:w-3" />
 						<input
 							ref={filterRef}
 							value={filter}
 							onChange={(e) => setFilter(e.target.value)}
 							placeholder="Filter notes…"
-							className="flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground/50 text-foreground"
+							className="flex-1 min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground/50 text-foreground sm:text-xs"
 						/>
 						{filter && (
 							<button
@@ -267,9 +279,10 @@ export function Sidebar({
 									setFilter("");
 									filterRef.current?.focus();
 								}}
+								aria-label="Clear note filter"
 								className="text-muted-foreground/60 hover:text-foreground"
 							>
-								<X className="h-3 w-3" />
+								<X className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
 							</button>
 						)}
 					</div>
@@ -279,14 +292,14 @@ export function Sidebar({
 			{/* Filter input — tags tab */}
 			{tab === "tags" && (
 				<div className="shrink-0 px-2 py-1.5 border-b border-sidebar-border">
-					<div className="flex items-center gap-1.5 rounded-md bg-sidebar-accent/40 px-2 py-1">
-						<Search className="h-3 w-3 shrink-0 text-muted-foreground/60" />
+					<div className="flex items-center gap-1.5 rounded-md bg-sidebar-accent/40 px-2 py-1.5 sm:py-1">
+						<Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 sm:h-3 sm:w-3" />
 						<input
 							ref={filterRef}
 							value={tagFilter}
 							onChange={(e) => setTagFilter(e.target.value)}
 							placeholder="Filter tags…"
-							className="flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground/50 text-foreground"
+							className="flex-1 min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground/50 text-foreground sm:text-xs"
 						/>
 						{tagFilter && (
 							<button
@@ -295,9 +308,10 @@ export function Sidebar({
 									setTagFilter("");
 									filterRef.current?.focus();
 								}}
+								aria-label="Clear tag filter"
 								className="text-muted-foreground/60 hover:text-foreground"
 							>
-								<X className="h-3 w-3" />
+								<X className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
 							</button>
 						)}
 					</div>

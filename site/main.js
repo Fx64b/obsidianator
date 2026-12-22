@@ -8,6 +8,36 @@
 		});
 	}
 
+	// ── Mobile navigation menu ────────────────────────────────────────────────
+	const mobileMenuBtn = document.getElementById("mobile-menu-toggle");
+	const mobileMenu = document.getElementById("mobile-menu");
+	if (mobileMenuBtn && mobileMenu) {
+		const setMenuOpen = (open) => {
+			mobileMenu.hidden = !open;
+			mobileMenuBtn.setAttribute("aria-expanded", String(open));
+		};
+
+		mobileMenuBtn.addEventListener("click", () => {
+			setMenuOpen(mobileMenu.hidden);
+		});
+
+		for (const link of mobileMenu.querySelectorAll("a")) {
+			link.addEventListener("click", () => setMenuOpen(false));
+		}
+
+		document.addEventListener("keydown", (e) => {
+			if (e.key === "Escape" && !mobileMenu.hidden) {
+				setMenuOpen(false);
+				mobileMenuBtn.focus();
+			}
+		});
+
+		const desktopMq = window.matchMedia("(min-width: 769px)");
+		desktopMq.addEventListener("change", (e) => {
+			if (e.matches) setMenuOpen(false);
+		});
+	}
+
 	// ── Copy helper ───────────────────────────────────────────────────────────
 	function copyWithFeedback(button, text) {
 		if (!navigator.clipboard) return;

@@ -1,4 +1,11 @@
-import { ExternalLink, FileText, Link2 } from "lucide-react";
+import {
+	ExternalLink,
+	FileText,
+	Link2,
+	Maximize2,
+	Minus,
+	Plus,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
@@ -25,6 +32,8 @@ import type { Canvas, CanvasNode, VaultData } from "@/types";
 
 const PAD = 120; // world padding so edge curves/arrows near the border aren't clipped
 const IMAGE_EXTS = ["png", "jpg", "jpeg", "gif", "svg", "webp"];
+const MIN_SCALE = 0.1;
+const MAX_SCALE = 4;
 
 interface CanvasViewProps {
 	canvas: Canvas;
@@ -45,11 +54,18 @@ export function CanvasView({ canvas, vault, onSelectNote }: CanvasViewProps) {
 		y: 0,
 		scale: 1,
 	});
+	const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
 	const panState = useRef<{
 		startX: number;
 		startY: number;
 		origX: number;
 		origY: number;
+	} | null>(null);
+	const pinchState = useRef<{
+		startDist: number;
+		startMidX: number;
+		startMidY: number;
+		orig: Transform;
 	} | null>(null);
 	const [panning, setPanning] = useState(false);
 
@@ -88,9 +104,7 @@ export function CanvasView({ canvas, vault, onSelectNote }: CanvasViewProps) {
 		[toWorld],
 	);
 
-	// Fit the whole canvas into the viewport on mount and whenever the canvas
-	// changes.
-	useEffect(() => {
+	const fitToViewport = useCallback(() => {
 		const el = containerRef.current;
 		if (!el) return;
 		const cw = el.clientWidth;
@@ -104,20 +118,88 @@ export function CanvasView({ canvas, vault, onSelectNote }: CanvasViewProps) {
 		});
 	}, [worldW, worldH]);
 
+	// Fit the whole canvas into the viewport on mount and whenever the canvas
+	// changes.
+	useEffect(() => {
+		fitToViewport();
+	}, [fitToViewport]);
+
+	const zoomBy = useCallback((factor: number) => {
+		const el = containerRef.current;
+		if (!el) return;
+		const px = el.clientWidth / 2;
+		const py = el.clientHeight / 2;
+		setTransform((t) => {
+			const scale = Math.min(Math.max(t.scale * factor, MIN_SCALE), MAX_SCALE);
+			return {
+				scale,
+				x: px - ((px - t.x) / t.scale) * scale,
+				y: py - ((py - t.y) / t.scale) * scale,
+			};
+		});
+	}, []);
+
 	const onPointerDown = (e: React.PointerEvent) => {
-		// Only start a pan from the background, not from interactive node content.
-		if ((e.target as HTMLElement).closest("[data-canvas-node]")) return;
-		panState.current = {
-			startX: e.clientX,
-			startY: e.clientY,
-			origX: transform.x,
-			origY: transform.y,
-		};
-		setPanning(true);
+		if ((e.target as HTMLElement).closest("[data-canvas-control]")) return;
+		// For single-pointer pan, don't hijack interactive node clicks.
+		if (
+			pointersRef.current.size === 0 &&
+			(e.target as HTMLElement).closest("[data-canvas-node]")
+		) {
+			return;
+		}
+		pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+
+		if (pointersRef.current.size === 1) {
+			panState.current = {
+				startX: e.clientX,
+				startY: e.clientY,
+				origX: transform.x,
+				origY: transform.y,
+			};
+			pinchState.current = null;
+			setPanning(true);
+		} else if (pointersRef.current.size === 2) {
+			const el = containerRef.current;
+			const rect = el?.getBoundingClientRect();
+			const [p1, p2] = [...pointersRef.current.values()];
+			const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+			pinchState.current = {
+				startDist: dist,
+				startMidX: (p1.x + p2.x) / 2 - (rect?.left ?? 0),
+				startMidY: (p1.y + p2.y) / 2 - (rect?.top ?? 0),
+				orig: transform,
+			};
+			panState.current = null;
+			setPanning(true);
+		}
 	};
 
 	const onPointerMove = (e: React.PointerEvent) => {
+		if (!pointersRef.current.has(e.pointerId)) return;
+		pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+		if (pointersRef.current.size >= 2 && pinchState.current) {
+			const el = containerRef.current;
+			const rect = el?.getBoundingClientRect();
+			const [p1, p2] = [...pointersRef.current.values()];
+			const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+			const midX = (p1.x + p2.x) / 2 - (rect?.left ?? 0);
+			const midY = (p1.y + p2.y) / 2 - (rect?.top ?? 0);
+			const { startDist, startMidX, startMidY, orig } = pinchState.current;
+			const scale = Math.min(
+				Math.max(orig.scale * (dist / startDist), MIN_SCALE),
+				MAX_SCALE,
+			);
+			setTransform({
+				scale,
+				x: midX - ((startMidX - orig.x) / orig.scale) * scale,
+				y: midY - ((startMidY - orig.y) / orig.scale) * scale,
+			});
+			return;
+		}
+
 		const p = panState.current;
 		if (!p) return;
 		setTransform((t) => ({
@@ -127,9 +209,23 @@ export function CanvasView({ canvas, vault, onSelectNote }: CanvasViewProps) {
 		}));
 	};
 
-	const endPan = () => {
-		panState.current = null;
-		setPanning(false);
+	const endPan = (e: React.PointerEvent) => {
+		pointersRef.current.delete(e.pointerId);
+		if (pointersRef.current.size < 2) {
+			pinchState.current = null;
+		}
+		if (pointersRef.current.size === 1) {
+			const [remaining] = [...pointersRef.current.values()];
+			panState.current = {
+				startX: remaining.x,
+				startY: remaining.y,
+				origX: transform.x,
+				origY: transform.y,
+			};
+		} else {
+			panState.current = null;
+			setPanning(false);
+		}
 	};
 
 	const onWheel = (e: React.WheelEvent) => {
@@ -140,7 +236,7 @@ export function CanvasView({ canvas, vault, onSelectNote }: CanvasViewProps) {
 		const py = e.clientY - rect.top;
 		setTransform((t) => {
 			const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
-			const scale = Math.min(Math.max(t.scale * factor, 0.1), 4);
+			const scale = Math.min(Math.max(t.scale * factor, MIN_SCALE), MAX_SCALE);
 			// Keep the point under the cursor stationary while zooming.
 			return {
 				scale,
@@ -163,12 +259,13 @@ export function CanvasView({ canvas, vault, onSelectNote }: CanvasViewProps) {
 		<div
 			ref={containerRef}
 			className={cn(
-				"relative h-full w-full overflow-hidden bg-muted/30",
+				"relative h-full w-full overflow-hidden bg-muted/30 touch-none",
 				panning ? "cursor-grabbing" : "cursor-grab",
 			)}
 			onPointerDown={onPointerDown}
 			onPointerMove={onPointerMove}
 			onPointerUp={endPan}
+			onPointerCancel={endPan}
 			onPointerLeave={endPan}
 			onWheel={onWheel}
 		>
@@ -211,6 +308,7 @@ export function CanvasView({ canvas, vault, onSelectNote }: CanvasViewProps) {
 
 				{/* Edges */}
 				<svg
+					data-canvas-edges
 					className="pointer-events-none absolute left-0 top-0 overflow-visible"
 					width={worldW}
 					height={worldH}
@@ -292,6 +390,37 @@ export function CanvasView({ canvas, vault, onSelectNote }: CanvasViewProps) {
 			{/* Title overlay */}
 			<div className="pointer-events-none absolute left-3 top-3 rounded-md bg-background/80 px-2.5 py-1 text-sm font-medium shadow-sm backdrop-blur">
 				{canvas.name}
+			</div>
+
+			{/* Zoom & fit controls */}
+			<div
+				data-canvas-control
+				className="absolute bottom-3 right-3 flex items-center gap-1 rounded-md border border-border bg-background/90 p-1 shadow-sm backdrop-blur-sm"
+			>
+				<button
+					type="button"
+					onClick={() => zoomBy(1.25)}
+					aria-label="Zoom in"
+					className="flex h-8 w-8 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+				>
+					<Plus className="h-4 w-4" />
+				</button>
+				<button
+					type="button"
+					onClick={() => zoomBy(1 / 1.25)}
+					aria-label="Zoom out"
+					className="flex h-8 w-8 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+				>
+					<Minus className="h-4 w-4" />
+				</button>
+				<button
+					type="button"
+					onClick={fitToViewport}
+					aria-label="Fit canvas to screen"
+					className="flex h-8 w-8 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+				>
+					<Maximize2 className="h-3.5 w-3.5" />
+				</button>
 			</div>
 		</div>
 	);

@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CanvasView } from "@/components/CanvasView";
 import { GraphView } from "@/components/GraphView";
@@ -214,7 +215,7 @@ export function Layout({
 					<aside
 						className={cn(
 							isMobile
-								? "fixed inset-y-0 left-0 z-50 w-72 shadow-xl"
+								? "fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] shadow-xl"
 								: "shrink-0 min-h-0",
 						)}
 						style={isMobile ? undefined : { width: leftWidth }}
@@ -232,6 +233,7 @@ export function Layout({
 								onCanvasSelect(canvas);
 								if (isMobile) onSidebarClose();
 							}}
+							onClose={isMobile ? onSidebarClose : undefined}
 						/>
 					</aside>
 					{!isMobile && <ResizeHandle side="left" onDelta={handleLeftDelta} />}
@@ -294,8 +296,19 @@ export function Layout({
 					    resolve against a max-height-only parent, so the content would
 					    overflow the sheet and never scroll. */}
 					<div className="fixed bottom-0 left-0 right-0 z-50 overflow-hidden rounded-t-xl border-t border-border bg-background shadow-xl">
-						<div className="flex justify-center py-2.5">
-							<div className="h-1 w-10 rounded-full bg-border" />
+						<div className="relative flex items-center justify-between border-b border-border px-3 py-2">
+							<span className="text-xs font-medium text-muted-foreground">
+								Details
+							</span>
+							<div className="pointer-events-none absolute left-1/2 -translate-x-1/2 h-1 w-10 rounded-full bg-border" />
+							<button
+								type="button"
+								onClick={onRightPanelClose}
+								aria-label="Close details panel"
+								className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+							>
+								<X className="h-4 w-4" />
+							</button>
 						</div>
 						<RightPanel
 							vault={vault}
@@ -306,7 +319,8 @@ export function Layout({
 								onRightPanelClose();
 							}}
 							isDark={isDark}
-							scrollClassName="h-[70vh]"
+							scrollClassName="h-[70dvh]"
+							compactGraph
 						/>
 					</div>
 				</>

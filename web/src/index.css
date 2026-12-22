@@ -201,6 +201,19 @@
 	font-family: var(--font-mono);
 }
 
+.markdown-body :not(pre) > code {
+	overflow-wrap: break-word;
+	word-break: break-word;
+}
+
+.markdown-body .katex-display {
+	overflow-x: auto;
+	overflow-y: hidden;
+	max-width: 100%;
+	padding: 0.25rem 0;
+	-webkit-overflow-scrolling: touch;
+}
+
 /* Raw <pre> elements from inline HTML (rehypeRaw) — not used by CodeBlock */
 .markdown-body pre {
 	background: var(--muted);

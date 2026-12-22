@@ -103,8 +103,60 @@
               <path d="m12 5 7 7-7 7" />
             </svg>
           </a>
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-toggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <svg
+              class="icon-menu"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16" />
+              <path d="M4 12h16" />
+              <path d="M4 18h16" />
+            </svg>
+            <svg
+              class="icon-close"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
         </div>
       </div>
+      <nav class="mobile-nav" id="mobile-menu" aria-label="Mobile navigation" hidden>
+        <div class="container mobile-nav-inner">
+          <a href="./docs/welcome.html" class="mobile-nav-docs">Live Docs</a>
+          <a href="#showcase">Showcase</a>
+          <a href="#usage">Usage</a>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#output">Output</a>
+          <a
+            href="https://github.com/Fx64b/obsidianator"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </nav>
     </header>
 
     <main>
@@ -334,11 +386,13 @@
                 <span id="wf-label">Terminal - serve</span>
                 <button type="button" class="terminal-copy" id="wf-copy">Copy</button>
               </div>
-              <pre class="terminal-body"><code id="wf-code">obsidianator serve ./my-vault --watch --port 3000</code></pre>
-              <pre class="terminal-output" id="wf-output">Parsing vault: ./my-vault
+              <div class="terminal-scroll">
+                <pre class="terminal-body"><code id="wf-code">obsidianator serve ./my-vault --watch --port 3000</code></pre>
+                <pre class="terminal-output" id="wf-output">Parsing vault: ./my-vault
 Found 42 notes - 9 folders - 18 tags - 96 edges - 7 attachments (parsed in 14ms)
 Watching vault: ./my-vault
 Serving at http://localhost:3000 (with live reload)</pre>
+              </div>
             </div>
           </div>
         </div>
