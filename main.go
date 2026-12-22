@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fx64b/obsidianator/internal/export"
-	"github.com/Fx64b/obsidianator/internal/vault"
+	"github.com/Fx64b/obsidianator/pkg/export"
+	"github.com/Fx64b/obsidianator/pkg/vault"
 	"github.com/spf13/cobra"
 )
 

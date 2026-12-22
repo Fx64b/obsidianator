@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Fx64b/obsidianator/internal/vault"
+	"github.com/Fx64b/obsidianator/pkg/vault"
 )
 
 func TestExportChunked(t *testing.T) {
@@ -55,7 +55,7 @@ func TestExportChunked(t *testing.T) {
 		if err != nil {
 			t.Fatalf("chunk missing: %v", err)
 		}
-		var chunk noteChunk
+		var chunk NoteChunk
 		if err := json.Unmarshal(raw, &chunk); err != nil {
 			t.Fatal(err)
 		}
@@ -72,7 +72,7 @@ func TestExportChunked(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var entries []searchEntry
+		var entries []SearchEntry
 		if err := json.Unmarshal(raw, &entries); err != nil {
 			t.Fatal(err)
 		}
