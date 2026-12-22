@@ -75,7 +75,7 @@
         }
       ],
       "folder": "Architecture",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-21T00:00:00Z"
     },
     {
@@ -139,7 +139,7 @@
         }
       ],
       "folder": "CLI Reference",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-14T00:00:00Z"
     },
     {
@@ -209,7 +209,7 @@
         }
       ],
       "folder": "CLI Reference",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-13T00:00:00Z"
     },
     {
@@ -276,7 +276,7 @@
         }
       ],
       "folder": "CLI Reference",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-12T00:00:00Z"
     },
     {
@@ -332,7 +332,7 @@
         }
       ],
       "folder": "Features",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-17T00:00:00Z"
     },
     {
@@ -389,7 +389,7 @@
         }
       ],
       "folder": "Features",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-16T00:00:00Z"
     },
     {
@@ -469,7 +469,7 @@
         }
       ],
       "folder": "Features",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-15T00:00:00Z"
     },
     {
@@ -524,7 +524,7 @@
         }
       ],
       "folder": "Getting Started",
-      "modified": "2026-12-21T16:54:31Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-10T00:00:00Z"
     },
     {
@@ -583,7 +583,7 @@
         }
       ],
       "folder": "Getting Started",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-11T00:00:00Z"
     },
     {
@@ -644,7 +644,7 @@
         }
       ],
       "folder": "Guides",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-19T00:00:00Z"
     },
     {
@@ -713,7 +713,7 @@
         }
       ],
       "folder": "Guides",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-18T00:00:00Z"
     },
     {
@@ -777,7 +777,7 @@
         }
       ],
       "folder": "Guides",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-20T00:00:00Z"
     },
     {
@@ -860,60 +860,38 @@
         }
       ],
       "folder": "",
-      "modified": "2026-12-21T16:58:12Z",
+      "modified": "2026-12-22T07:41:06Z",
       "created": "2026-12-21T00:00:00Z"
     }
   ],
   "tags": [
-    "guides",
-    "architecture",
-    "graph",
-    "search",
-    "security",
+    "encryption",
     "seo",
-    "vercel",
     "overview",
+    "architecture",
+    "syntax",
+    "vercel",
+    "go",
     "privacy",
-    "docs",
+    "reference",
+    "canvas",
+    "graph",
+    "markdown",
+    "getting-started",
+    "install",
+    "internals",
+    "react",
     "cli",
     "publishing",
-    "reference",
     "export",
+    "guides",
+    "security",
+    "docs",
     "live-reload",
-    "markdown",
-    "install",
-    "encryption",
-    "internals",
-    "go",
-    "react",
     "features",
-    "canvas",
-    "syntax",
-    "getting-started"
+    "search"
   ],
   "folders": [
-    {
-      "name": "CLI Reference",
-      "path": "CLI Reference",
-      "parent": "",
-      "children": [],
-      "notes": [
-        "cli-reference-filtering-and-scoping",
-        "cli-reference-export-command",
-        "cli-reference-serve-command"
-      ]
-    },
-    {
-      "name": "Features",
-      "path": "Features",
-      "parent": "",
-      "children": [],
-      "notes": [
-        "features-canvas-boards",
-        "features-graph-and-search",
-        "features-obsidian-syntax-support"
-      ]
-    },
     {
       "name": "Getting Started",
       "path": "Getting Started",
@@ -942,6 +920,28 @@
       "children": [],
       "notes": [
         "architecture-system-architecture"
+      ]
+    },
+    {
+      "name": "CLI Reference",
+      "path": "CLI Reference",
+      "parent": "",
+      "children": [],
+      "notes": [
+        "cli-reference-filtering-and-scoping",
+        "cli-reference-export-command",
+        "cli-reference-serve-command"
+      ]
+    },
+    {
+      "name": "Features",
+      "path": "Features",
+      "parent": "",
+      "children": [],
+      "notes": [
+        "features-canvas-boards",
+        "features-graph-and-search",
+        "features-obsidian-syntax-support"
       ]
     }
   ],
