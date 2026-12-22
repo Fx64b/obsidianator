@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Fx64b/obsidianator/internal/vault"
+	"github.com/Fx64b/obsidianator/pkg/vault"
 )
 
 func TestEncryptDecryptRoundTrip(t *testing.T) {

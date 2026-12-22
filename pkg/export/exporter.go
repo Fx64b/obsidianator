@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Fx64b/obsidianator/internal/vault"
+	"github.com/Fx64b/obsidianator/pkg/vault"
 	"github.com/fsnotify/fsnotify"
 )
 
@@ -288,6 +288,12 @@ var allowedAttachmentExt = map[string]bool{
 	".mp3": true, ".ogg": true, ".wav": true, ".m4a": true, ".flac": true,
 	".mp4": true, ".webm": true, ".ogv": true,
 	".ttf": true, ".otf": true, ".woff": true, ".woff2": true,
+}
+
+// IsAllowedAttachmentExt reports whether ext (with leading dot, case-insensitive)
+// is in the static attachment allowlist.
+func IsAllowedAttachmentExt(ext string) bool {
+	return allowedAttachmentExt[strings.ToLower(ext)]
 }
 
 // newServer returns an http.Server with DNS-rebinding Host validation, security

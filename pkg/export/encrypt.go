@@ -23,11 +23,11 @@ const (
 	keyLen              = 32 // AES-256
 )
 
-// encEnvelope is the JSON written to vault-data.json when --password is used.
+// EncEnvelope is the JSON written to vault-data.json when --password is used.
 // It carries everything the browser needs to derive the key and decrypt,
 // except the password itself. The "encrypted" marker lets the frontend tell an
 // envelope apart from a plaintext VaultData.
-type encEnvelope struct {
+type EncEnvelope struct {
 	Encrypted  bool   `json:"encrypted"`
 	KDF        string `json:"kdf"`
 	Iterations int    `json:"iterations"`
@@ -36,9 +36,12 @@ type encEnvelope struct {
 	Ciphertext string `json:"ciphertext"`
 }
 
-// encryptVaultData encrypts plaintext under a password and returns the JSON
+// encEnvelope is kept as a package-internal alias for existing tests.
+type encEnvelope = EncEnvelope
+
+// EncryptVaultData encrypts plaintext under a password and returns the JSON
 // envelope bytes. A fresh random salt and nonce are generated per call.
-func encryptVaultData(plaintext []byte, password string) ([]byte, error) {
+func EncryptVaultData(plaintext []byte, password string) ([]byte, error) {
 	salt := make([]byte, saltLen)
 	if _, err := rand.Read(salt); err != nil {
 		return nil, fmt.Errorf("generating salt: %w", err)
@@ -63,7 +66,7 @@ func encryptVaultData(plaintext []byte, password string) ([]byte, error) {
 	// Seal appends the GCM tag to the ciphertext, matching Web Crypto's layout.
 	ciphertext := gcm.Seal(nil, nonce, plaintext, nil)
 
-	env := encEnvelope{
+	env := EncEnvelope{
 		Encrypted:  true,
 		KDF:        "pbkdf2-sha256",
 		Iterations: pbkdf2Iterations,
@@ -74,18 +77,47 @@ func encryptVaultData(plaintext []byte, password string) ([]byte, error) {
 	return json.MarshalIndent(&env, "", "  ")
 }
 
-// decryptVaultData reverses encryptVaultData; used in tests to verify the
-// round trip (the real decryption happens in the browser).
-func decryptVaultData(envelope []byte, password string) ([]byte, error) {
-	var env encEnvelope
-	if err := json.Unmarshal(envelope, &env); err != nil {
+func encryptVaultData(plaintext []byte, password string) ([]byte, error) {
+	return EncryptVaultData(plaintext, password)
+}
+
+// ValidateEncEnvelope checks that raw bytes parse as a structurally valid
+// EncEnvelope with supported KDF, iteration bounds, and base64 fields.
+func ValidateEncEnvelope(raw []byte) (*EncEnvelope, error) {
+	var env EncEnvelope
+	if err := json.Unmarshal(raw, &env); err != nil {
 		return nil, err
+	}
+	if !env.Encrypted {
+		return nil, fmt.Errorf("missing encrypted marker")
 	}
 	if env.KDF != "pbkdf2-sha256" {
 		return nil, fmt.Errorf("unsupported kdf: %q", env.KDF)
 	}
 	if env.Iterations < minPBKDF2Iterations || env.Iterations > maxPBKDF2Iterations {
 		return nil, fmt.Errorf("invalid pbkdf2 iterations: %d", env.Iterations)
+	}
+	salt, err := base64.StdEncoding.DecodeString(env.Salt)
+	if err != nil || len(salt) != saltLen {
+		return nil, fmt.Errorf("invalid salt")
+	}
+	nonce, err := base64.StdEncoding.DecodeString(env.IV)
+	if err != nil || len(nonce) != nonceLen {
+		return nil, fmt.Errorf("invalid iv")
+	}
+	ciphertext, err := base64.StdEncoding.DecodeString(env.Ciphertext)
+	if err != nil || len(ciphertext) < 16 {
+		return nil, fmt.Errorf("invalid ciphertext")
+	}
+	return &env, nil
+}
+
+// DecryptVaultData reverses EncryptVaultData; used in tests to verify the
+// round trip (the real decryption happens in the browser).
+func DecryptVaultData(envelope []byte, password string) ([]byte, error) {
+	env, err := ValidateEncEnvelope(envelope)
+	if err != nil {
+		return nil, err
 	}
 	salt, err := base64.StdEncoding.DecodeString(env.Salt)
 	if err != nil {
@@ -112,4 +144,8 @@ func decryptVaultData(envelope []byte, password string) ([]byte, error) {
 		return nil, err
 	}
 	return gcm.Open(nil, nonce, ciphertext, nil)
+}
+
+func decryptVaultData(envelope []byte, password string) ([]byte, error) {
+	return DecryptVaultData(envelope, password)
 }

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fx64b/obsidianator/internal/vault"
+	"github.com/Fx64b/obsidianator/pkg/vault"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
 )
@@ -67,17 +67,20 @@ var (
 	}
 )
 
-// noteResolver resolves wikilink targets to note IDs for the pre-rendered
+// NoteResolver resolves wikilink targets to note IDs for the pre-rendered
 // pages, mirroring the frontend's findNote tiers: exact/case-insensitive
 // title → alias → id slug suffix.
-type noteResolver struct {
+type NoteResolver struct {
 	byTitle map[string]string
 	byAlias map[string]string
 	ids     []string
 }
 
-func newNoteResolver(data *vault.VaultData) *noteResolver {
-	r := &noteResolver{
+type noteResolver = NoteResolver
+
+// NewNoteResolver constructs a NoteResolver for the given vault data.
+func NewNoteResolver(data *vault.VaultData) *NoteResolver {
+	r := &NoteResolver{
 		byTitle: map[string]string{},
 		byAlias: map[string]string{},
 		ids:     make([]string, 0, len(data.Notes)),
@@ -98,7 +101,11 @@ func newNoteResolver(data *vault.VaultData) *noteResolver {
 	return r
 }
 
-func (r *noteResolver) resolve(target string) (string, bool) {
+func newNoteResolver(data *vault.VaultData) *NoteResolver {
+	return NewNoteResolver(data)
+}
+
+func (r *NoteResolver) resolve(target string) (string, bool) {
 	t := strings.ToLower(strings.TrimSpace(target))
 	if id, ok := r.byTitle[t]; ok {
 		return id, true
@@ -204,7 +211,7 @@ func noteDescription(note *vault.Note) string {
 // on #root (not an inline <script>) so the serve-mode CSP, which disallows
 // inline scripts, still applies unchanged. All injections are best-effort —
 // a shell missing the expected markers just gets fewer enhancements.
-func BuildNotePage(indexHTML []byte, note *vault.Note, data *vault.VaultData, res *noteResolver, baseURL string) []byte {
+func BuildNotePage(indexHTML []byte, note *vault.Note, data *vault.VaultData, res *NoteResolver, baseURL string) []byte {
 	page := string(indexHTML)
 
 	siteName := data.Name
