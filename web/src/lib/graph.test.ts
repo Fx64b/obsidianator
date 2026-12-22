@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+	boxesOverlap,
+	buildGroupColorMap,
 	createdBounds,
+	labelOpacityForScale,
 	nodeGroup,
 	orphanIdSet,
 	visibleAtTime,
@@ -8,6 +11,11 @@ import {
 import { makeNote } from "@/test/fixture";
 
 describe("nodeGroup", () => {
+	it("none mode always returns empty string for neutral coloring", () => {
+		expect(
+			nodeGroup(makeNote({ folder: "Work/Notes", tags: ["a"] }), "none"),
+		).toBe("");
+	});
 	it("folder mode uses the top-level folder", () => {
 		expect(nodeGroup(makeNote({ folder: "Work/Notes" }), "folder")).toBe(
 			"Work",
@@ -17,6 +25,44 @@ describe("nodeGroup", () => {
 	it("tag mode uses the first tag", () => {
 		expect(nodeGroup(makeNote({ tags: ["a", "b"] }), "tag")).toBe("a");
 		expect(nodeGroup(makeNote({ tags: [] }), "tag")).toBe("");
+	});
+});
+
+describe("buildGroupColorMap", () => {
+	it("assigns deterministic distinct palette colors to sorted unique groups", () => {
+		const a = buildGroupColorMap(
+			["Guides", "Architecture", "Guides", ""],
+			true,
+		);
+		const b = buildGroupColorMap(["Architecture", "Guides"], true);
+		expect(a.size).toBe(2);
+		expect(a.get("Architecture")).toBe(b.get("Architecture"));
+		expect(a.get("Guides")).toBe(b.get("Guides"));
+		expect(a.get("Architecture")).not.toBe(a.get("Guides"));
+	});
+});
+
+describe("boxesOverlap", () => {
+	it("detects overlapping and non-overlapping label boxes", () => {
+		const a = { left: 0, right: 100, top: 0, bottom: 20 };
+		expect(boxesOverlap(a, { left: 50, right: 150, top: 10, bottom: 30 })).toBe(
+			true,
+		);
+		expect(boxesOverlap(a, { left: 100, right: 200, top: 0, bottom: 20 })).toBe(
+			false,
+		);
+		expect(boxesOverlap(a, { left: 0, right: 100, top: 21, bottom: 40 })).toBe(
+			false,
+		);
+	});
+});
+
+describe("labelOpacityForScale", () => {
+	it("fades labels smoothly from 0 at far zoom to visible when zoomed in", () => {
+		expect(labelOpacityForScale(0.4)).toBe(0);
+		expect(labelOpacityForScale(0.9)).toBeGreaterThan(0);
+		expect(labelOpacityForScale(0.9)).toBeLessThan(0.86);
+		expect(labelOpacityForScale(1.5)).toBeCloseTo(0.86);
 	});
 });
 

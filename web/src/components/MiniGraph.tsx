@@ -88,8 +88,10 @@ export const MiniGraph = memo(function MiniGraph({
 				nodeLabel={(n: object) => (n as { title: string }).title}
 				nodeColor={nodeColor}
 				nodeRelSize={4}
-				linkColor={() => (isDark ? "#27272a" : "#e4e4e7")}
-				linkWidth={1}
+				linkColor={() =>
+					isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(9, 9, 11, 0.13)"
+				}
+				linkWidth={0.9}
 				onNodeClick={handleNodeClick}
 				backgroundColor="transparent"
 				nodeCanvasObject={(node, ctx, globalScale) => {
@@ -101,19 +103,26 @@ export const MiniGraph = memo(function MiniGraph({
 						y: number;
 					};
 					const isCenter = n.id === note.id;
-					const r = (isCenter ? 3.5 : 2) + n.val * 0.3;
+					const r = (isCenter ? 3.5 : 2.2) + Math.min(n.val * 0.25, 2);
 
 					ctx.beginPath();
 					ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
-					ctx.fillStyle = isCenter ? "#7c3aed" : isDark ? "#52525b" : "#a1a1aa";
+					ctx.fillStyle = isCenter
+						? isDark
+							? "#a78bfa"
+							: "#7c3aed"
+						: isDark
+							? "#a1a1aa"
+							: "#71717a";
 					ctx.fill();
 
-					if (globalScale >= 2 || isCenter) {
-						const fontSize = Math.max(5, 9 / globalScale);
-						ctx.font = `${fontSize}px Inter, sans-serif`;
+					if (globalScale >= 1.8 || isCenter) {
+						const fontSize = 10 / globalScale;
+						ctx.font = `${isCenter ? "600" : "400"} ${fontSize}px "Geist", -apple-system, BlinkMacSystemFont, sans-serif`;
 						ctx.fillStyle = isDark ? "#fafafa" : "#09090b";
 						ctx.textAlign = "center";
-						ctx.fillText(n.title, n.x, n.y + r + fontSize);
+						ctx.textBaseline = "top";
+						ctx.fillText(n.title, n.x, n.y + r + 3 / globalScale);
 					}
 				}}
 			/>
