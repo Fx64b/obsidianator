@@ -514,7 +514,7 @@ func TestServeInMemory(t *testing.T) {
 		if !strings.Contains(string(body), `data-note-id="sub-note-two"`) {
 			t.Errorf("note page body:\n%s", body)
 		}
-		if !strings.Contains(string(body), "<title>Note Two — ") {
+		if !strings.Contains(string(body), "<title>Note Two - ") {
 			t.Errorf("note page title missing:\n%s", body)
 		}
 	})

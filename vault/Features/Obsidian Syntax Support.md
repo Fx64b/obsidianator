@@ -12,7 +12,7 @@ aliases:
 category: Features
 ---
 
-Obsidianator renders GitHub Flavored Markdown alongside Obsidian's native syntax extensions — preprocessed safely through `rehype-raw` → `rehype-sanitize` → KaTeX → `highlight.js`.
+Obsidianator renders GitHub Flavored Markdown alongside Obsidian's native syntax extensions - preprocessed safely through `rehype-raw` → `rehype-sanitize` → KaTeX → `highlight.js`.
 
 ## Wikilinks & Hover Previews
 
@@ -74,5 +74,5 @@ flowchart LR
 ## Media & PDF Embeds
 
 - **Images** (`png`, `jpg`, `gif`, `svg`, `webp`, `avif`) support Obsidian size modifiers (`![[diagram.png|480]]`) and open in a full-screen lightbox on click.
-- **PDFs** (`![[manual.pdf]]`) render inline with page navigation using a locally bundled `pdfjs-dist` worker — no external CDN requests.
+- **PDFs** (`![[manual.pdf]]`) render inline with page navigation using a locally bundled `pdfjs-dist` worker - no external CDN requests.
 - **Code blocks** render with `highlight.js` theme switching (GitHub Light / GitHub Dark) and a one-click copy button.

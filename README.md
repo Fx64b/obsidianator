@@ -10,9 +10,9 @@
 
 [![CI](https://github.com/Fx64b/obsidianator/actions/workflows/ci.yaml/badge.svg)](https://github.com/Fx64b/obsidianator/actions/workflows/ci.yaml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Turn an [Obsidian](https://obsidian.md) vault into a self-contained static website — or serve it directly in the browser without writing anything to disk.
+Turn an [Obsidian](https://obsidian.md) vault into a self-contained static website - or serve it directly in the browser without writing anything to disk.
 
-> **Status:** beta — functional, actively developed. See [releases](https://github.com/Fx64b/obsidianator/releases) for the current version.
+> **Status:** beta - functional, actively developed. See [releases](https://github.com/Fx64b/obsidianator/releases) for the current version.
 
 ---
 
@@ -57,7 +57,7 @@ obsidianator serve ./my-vault --include Notes --include Diary/2024.md
 ### Publish to the web (SEO-ready)
 
 Every export writes a real, pre-rendered HTML page per note (`<note-id>.html`)
-with meta/OpenGraph tags and a crawlable internal link graph — so published
+with meta/OpenGraph tags and a crawlable internal link graph - so published
 notes are indexable and shareable, not locked inside an SPA.
 
 ```sh
@@ -67,13 +67,13 @@ obsidianator export ./my-vault --output ./dist \
   --feed
 ```
 
-- `--published-only` — export only notes with `publish: true` in their
+- `--published-only` - export only notes with `publish: true` in their
   frontmatter. Links, backlinks, graph edges and attachments referencing
   unpublished notes are stripped, so private content never leaks.
-- `--base-url <url>` — the absolute URL the site will be hosted at. Enables
+- `--base-url <url>` - the absolute URL the site will be hosted at. Enables
   canonical URLs and OpenGraph `og:url` on every page, plus `sitemap.xml` and
   `robots.txt`.
-- `--feed` — write an RSS `feed.xml` of the most recently created notes
+- `--feed` - write an RSS `feed.xml` of the most recently created notes
   (requires `--base-url`).
 
 `serve` mode supports `--published-only` too, for previewing exactly what a
@@ -95,7 +95,7 @@ the vault is written as a single `vault-data.json` (best for small vaults).
 ### Canvas
 
 `.canvas` files (Obsidian's [JSON Canvas](https://jsoncanvas.org) format) are
-parsed and rendered as an interactive, pan-and-zoom board — text, note, link
+parsed and rendered as an interactive, pan-and-zoom board - text, note, link
 and group cards connected by labelled arrows. Canvases appear at the top of the
 sidebar; note cards link straight into the vault.
 
@@ -110,7 +110,7 @@ OBSIDIANATOR_PASSWORD="correct horse battery staple" obsidianator export ./my-va
 site is unreadable until the password is entered in the browser, where it is
 decrypted entirely client-side. This lets you host a private vault on any
 static host (GitHub Pages, S3, Netlify…) without a backend. The password is
-never written anywhere — if you lose it, the export can't be recovered.
+never written anywhere - if you lose it, the export can't be recovered.
 
 > Because the content must stay encrypted, this mode disables the pre-rendered
 > per-note pages, sitemap and RSS feed (which would expose plaintext), and
@@ -140,7 +140,7 @@ on the same Wi-Fi), opt in explicitly:
 obsidianator serve ./my-vault --host 0.0.0.0
 ```
 
-> **Warning:** there is no authentication — anyone who can reach the port can
+> **Warning:** there is no authentication - anyone who can reach the port can
 > read the entire vault. Only expose it on networks you trust.
 
 ---
@@ -149,7 +149,7 @@ obsidianator serve ./my-vault --host 0.0.0.0
 
 **Prerequisites:** `go`, `pnpm`
 
-### Fastest inner loop — serve the test vault with live reload
+### Fastest inner loop - serve the test vault with live reload
 ```sh
 make dev-serve
 # Builds the Go binary, then serves data/test/ at http://localhost:3000
@@ -161,7 +161,7 @@ make dev-serve
 make copy-vault-data    # export test vault → web/public/vault-data.json
 make dev-web            # start Vite dev server at http://localhost:5173
 ```
-Edit files under `web/src/` — changes appear instantly without rebuilding Go.
+Edit files under `web/src/` - changes appear instantly without rebuilding Go.
 
 ### Export workflow
 ```sh
@@ -224,4 +224,4 @@ make release
 | Docs vault | `vault/` | Obsidian documentation vault exported to `site/docs/` by CI |
 | Landing & showcase | `site/` | Static landing page (`index.html`) + live exported vault (`docs/`) for Vercel |
 
-The Go binary embeds the compiled frontend (`web/` → `./static`) via `//go:embed`. In `serve` mode nothing touches disk — vault data is served as JSON from memory and attachments are proxied directly from the vault directory.
+The Go binary embeds the compiled frontend (`web/` → `./static`) via `//go:embed`. In `serve` mode nothing touches disk - vault data is served as JSON from memory and attachments are proxied directly from the vault directory.

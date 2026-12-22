@@ -385,7 +385,7 @@ export function GraphView({
 								<span>
 									Tags{" "}
 									{activeTag && (
-										<span className="text-foreground">· {activeTag}</span>
+										<span className="text-foreground">- {activeTag}</span>
 									)}
 								</span>
 								<ChevronDown
@@ -435,7 +435,7 @@ export function GraphView({
 				{/* Legend — folder colors */}
 				<div className="absolute bottom-4 right-4 rounded-md border border-border bg-background/90 px-3 py-2 text-xs text-muted-foreground backdrop-blur-sm max-w-[200px]">
 					<p className="mb-1.5">
-						{graphData.nodes.length} / {vault.notes.length} notes ·{" "}
+						{graphData.nodes.length} / {vault.notes.length} notes -{" "}
 						{graphData.links.length} links
 					</p>
 					{legendEntries.length > 0 && (
@@ -459,7 +459,7 @@ export function GraphView({
 						</div>
 					)}
 					<p className="mt-1.5 text-muted-foreground/60">
-						Scroll · Drag · Click to open
+						Scroll - Drag - Click to open
 					</p>
 				</div>
 			</div>

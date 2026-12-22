@@ -86,7 +86,7 @@ var exportCmd = &cobra.Command{
 		if publishedOnly {
 			fmt.Printf("Publishing only notes with publish: true frontmatter\n")
 		}
-		fmt.Printf("Found %d notes · %d folders · %d tags · %d edges · %d attachments (parsed in %s)\n",
+		fmt.Printf("Found %d notes - %d folders - %d tags - %d edges - %d attachments (parsed in %s)\n",
 			len(data.Notes), len(data.Folders), len(data.Tags), len(data.Edges), len(data.Attachments),
 			time.Since(t0).Round(time.Millisecond))
 

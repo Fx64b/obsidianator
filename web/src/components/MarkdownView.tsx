@@ -597,7 +597,7 @@ export function MarkdownView({
 					{note.folder && <span>{note.folder}</span>}
 					{formattedDate && (
 						<>
-							{note.folder && <span className="text-border">·</span>}
+							{note.folder && <span className="text-border">-</span>}
 							<span className="flex items-center gap-1">
 								<Clock className="h-3 w-3" />
 								{formattedDate}
@@ -607,7 +607,7 @@ export function MarkdownView({
 					{note.tags.length > 0 && (
 						<>
 							{(note.folder || formattedDate) && (
-								<span className="text-border">·</span>
+								<span className="text-border">-</span>
 							)}
 							<div className="flex flex-wrap gap-1.5">
 								{note.tags.map((tag) => (

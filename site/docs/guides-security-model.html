@@ -5,11 +5,11 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Security Model — vault</title>
+    <title>Security Model - vault</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-    <script type="module" crossorigin src="./assets/index-CwxUWkwm.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/mermaid-DYCaRjof.js">
+    <script type="module" crossorigin src="./assets/index-Zf1KeCB0.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/mermaid-D0OZ64VF.js">
     <link rel="stylesheet" crossorigin href="./assets/index-DB7iE7BN.css">
       <meta name="description" content="Defense-in-depth protections built into Obsidianator&#39;s local server, static exports, Markdown pipeline, and Canvas renderer." />
     <meta property="og:type" content="article" />
@@ -17,7 +17,7 @@
     <meta property="og:description" content="Defense-in-depth protections built into Obsidianator&#39;s local server, static exports, Markdown pipeline, and Canvas renderer." />
     <meta property="og:site_name" content="vault" />
     <meta property="article:published_time" content="2026-12-20T00:00:00Z" />
-    <meta property="article:modified_time" content="2026-12-21T16:47:23Z" />
+    <meta property="article:modified_time" content="2026-12-21T16:58:12Z" />
   </head>
   <body>
     <div id="root" data-note-id="guides-security-model" data-routing="path"><article>
@@ -26,30 +26,31 @@
 <h2>Local Server Protections</h2>
 <p>All three built-in HTTP server paths (<code>serve</code>, <code>export --serve</code>, <code>export --watch</code>) share the same hardened <code>http.Server</code> wrapper:</p>
 <ul>
-<li><strong>Loopback by default</strong> — listeners bind to <code>127.0.0.1</code> unless you explicitly opt into network access with <code>--host 0.0.0.0</code>.</li>
-<li><strong>DNS-rebinding protection</strong> — a <code>validateHost</code> middleware rejects requests with foreign <code>Host</code> headers (<code>403 Forbidden</code>) whenever bound to loopback or a specific interface, preventing malicious websites from exfiltrating <code>http://localhost:3000/vault-data.json</code> via DNS rebinding.</li>
-<li><strong>Slowloris timeouts</strong> — <code>ReadHeaderTimeout</code> (10s) and <code>IdleTimeout</code> (2m) bound stalled connections while keeping long-lived <code>/reload</code> SSE streams open (capped at 100 concurrent subscribers).</li>
-<li><strong>Strict HTTP headers</strong> — <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: no-referrer</code>, and a tight <code>Content-Security-Policy</code> (<code>default-src 'self'</code>, <code>frame-ancestors 'none'</code>).</li>
+<li><strong>Loopback by default</strong> - listeners bind to <code>127.0.0.1</code> unless you explicitly opt into network access with <code>--host 0.0.0.0</code>.</li>
+<li><strong>DNS-rebinding protection</strong> - a <code>validateHost</code> middleware rejects requests with foreign <code>Host</code> headers (<code>403 Forbidden</code>) whenever bound to loopback or a specific interface, preventing malicious websites from exfiltrating <code>http://localhost:3000/vault-data.json</code> via DNS rebinding.</li>
+<li><strong>Slowloris timeouts</strong> - <code>ReadHeaderTimeout</code> (10s) and <code>IdleTimeout</code> (2m) bound stalled connections while keeping long-lived <code>/reload</code> SSE streams open (capped at 100 concurrent subscribers).</li>
+<li><strong>Strict HTTP headers</strong> - <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: no-referrer</code>, and a tight <code>Content-Security-Policy</code> (<code>default-src 'self'</code>, <code>frame-ancestors 'none'</code>).</li>
 </ul>
 <h2>Attachment &amp; Path Safety</h2>
 <ul>
-<li><strong>Parser &amp; export containment</strong> — symlinks escaping the vault root are rejected via <code>filepath.EvalSymlinks</code>, and hidden directories (<code>.obsidian</code>, <code>.trash</code>) are skipped.</li>
-<li><strong><code>/files/</code> allowlist</strong> — in <code>serve</code> mode, <code>/files/</code> rejects dot-prefixed segments, checks membership against the active filtered <code>data.Attachments</code> allowlist (so <code>--published-only</code> and <code>--include</code> cannot be bypassed), and enforces an extension allowlist (blocking <code>.html</code> and scripts).</li>
-<li><strong>SVG sandboxing</strong> — direct requests to <code>/files/*.svg</code> receive <code>Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox</code>, neutralizing embedded scripts while keeping <code>&lt;img src=&quot;./files/diagram.svg&quot;&gt;</code> rendering intact.</li>
+<li><strong>Parser &amp; export containment</strong> - symlinks escaping the vault root are rejected via <code>filepath.EvalSymlinks</code>, and hidden directories (<code>.obsidian</code>, <code>.trash</code>) are skipped.</li>
+<li><strong><code>/files/</code> allowlist</strong> - in <code>serve</code> mode, <code>/files/</code> rejects dot-prefixed segments, checks membership against the active filtered <code>data.Attachments</code> allowlist (so <code>--published-only</code> and <code>--include</code> cannot be bypassed), and enforces an extension allowlist (blocking <code>.html</code> and scripts).</li>
+<li><strong>SVG sandboxing</strong> - direct requests to <code>/files/*.svg</code> receive <code>Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox</code>, neutralizing embedded scripts while keeping <code>&lt;img src=&quot;./files/diagram.svg&quot;&gt;</code> rendering intact.</li>
 </ul>
 <h2>Frontend &amp; Exported Site Hardening</h2>
 <ul>
-<li><strong>Exported static CSP</strong> — production Vite builds embed a <code>&lt;meta http-equiv=&quot;Content-Security-Policy&quot;&gt;</code> tag into <code>index.html</code> and every pre-rendered <code>&lt;note-id&gt;.html</code> page so third-party static hosts enforce the same baseline policy.</li>
-<li><strong>Sanitized Markdown pipeline</strong> — notes pass through <code>rehype-raw</code> → <code>rehype-sanitize</code> (explicit allowlist schema) → KaTeX → <code>highlight.js</code>, paired with an allowlist-based <code>safeUrlTransform</code> that rejects <code>javascript:</code>, <code>vbscript:</code>, <code>data:</code>, protocol-relative <code>//</code>, and <code>..</code> traversal in PDF embeds.</li>
-<li><strong>Strict Mermaid &amp; Canvas rendering</strong> — Mermaid runs with <code>securityLevel: &quot;strict&quot;</code>; Canvas link nodes allow only <code>http:</code> / <code>https:</code> URLs, and Canvas colors accept only preset digits or valid hex strings.</li>
-<li><strong>Pre-rendered SEO pages</strong> — rendered with <code>goldmark</code> without <code>html.WithUnsafe()</code>, automatically omitting raw HTML and dangerous URL schemes.</li>
+<li><strong>Exported static CSP</strong> - production Vite builds embed a <code>&lt;meta http-equiv=&quot;Content-Security-Policy&quot;&gt;</code> tag into <code>index.html</code> and every pre-rendered <code>&lt;note-id&gt;.html</code> page so third-party static hosts enforce the same baseline policy.</li>
+<li><strong>Sanitized Markdown pipeline</strong> - notes pass through <code>rehype-raw</code> → <code>rehype-sanitize</code> (explicit allowlist schema) → KaTeX → <code>highlight.js</code>, paired with an allowlist-based <code>safeUrlTransform</code> that rejects <code>javascript:</code>, <code>vbscript:</code>, <code>data:</code>, protocol-relative <code>//</code>, and <code>..</code> traversal in PDF embeds.</li>
+<li><strong>Strict Mermaid &amp; Canvas rendering</strong> - Mermaid runs with <code>securityLevel: &quot;strict&quot;</code>; Canvas link nodes allow only <code>http:</code> / <code>https:</code> URLs, and Canvas colors accept only preset digits or valid hex strings.</li>
+<li><strong>Pre-rendered SEO pages</strong> - rendered with <code>goldmark</code> without <code>html.WithUnsafe()</code>, automatically omitting raw HTML and dangerous URL schemes.</li>
 </ul>
 <h2>Related</h2>
 <ul>
-<li><a href="guides-password-protection.html">Password Protection</a> — client-side PBKDF2-SHA256 + AES-256-GCM exports</li>
-<li><a href="cli-reference-filtering-and-scoping.html">Filtering and Scoping</a> — preventing private notes from leaking into public exports</li>
-<li><a href="architecture-system-architecture.html">System Architecture</a> — how components fit together</li>
+<li><a href="guides-password-protection.html">Password Protection</a> - client-side PBKDF2-SHA256 + AES-256-GCM exports</li>
+<li><a href="cli-reference-filtering-and-scoping.html">Filtering and Scoping</a> - preventing private notes from leaking into public exports</li>
+<li><a href="architecture-system-architecture.html">System Architecture</a> - how components fit together</li>
 </ul>
 </article></div>
+    <script defer src="/analytics.js"></script>
   </body>
 </html>

@@ -5,24 +5,24 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Welcome to Obsidianator — vault</title>
+    <title>Welcome to Obsidianator - vault</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-    <script type="module" crossorigin src="./assets/index-CwxUWkwm.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/mermaid-DYCaRjof.js">
+    <script type="module" crossorigin src="./assets/index-Zf1KeCB0.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/mermaid-D0OZ64VF.js">
     <link rel="stylesheet" crossorigin href="./assets/index-DB7iE7BN.css">
-      <meta name="description" content="Documentation and live showcase for Obsidianator — turn any Obsidian vault into a self-contained static website or local live-reloading web app." />
+      <meta name="description" content="Documentation and live showcase for Obsidianator - turn any Obsidian vault into a self-contained static website or local live-reloading web app." />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Welcome to Obsidianator" />
-    <meta property="og:description" content="Documentation and live showcase for Obsidianator — turn any Obsidian vault into a self-contained static website or local live-reloading web app." />
+    <meta property="og:description" content="Documentation and live showcase for Obsidianator - turn any Obsidian vault into a self-contained static website or local live-reloading web app." />
     <meta property="og:site_name" content="vault" />
     <meta property="article:published_time" content="2026-12-21T00:00:00Z" />
-    <meta property="article:modified_time" content="2026-12-21T16:47:23Z" />
+    <meta property="article:modified_time" content="2026-12-21T16:58:12Z" />
   </head>
   <body>
     <div id="root" data-note-id="welcome" data-routing="path"><article>
 <h1>Welcome to Obsidianator</h1>
-<p><strong>Obsidianator</strong> is a single-binary Go CLI that turns an <a href="https://obsidian.md">Obsidian</a> vault into a self-contained static website — or serves it directly from memory with live reload.</p>
+<p><strong>Obsidianator</strong> is a single-binary Go CLI that turns an <a href="https://obsidian.md">Obsidian</a> vault into a self-contained static website - or serves it directly from memory with live reload.</p>
 <blockquote>
 <p>[!NOTE] You are reading a live export
 This documentation site is an actual Obsidian vault (<code>vault/</code>) built by running <code>obsidianator export</code> in GitHub Actions. Try the <strong>Graph</strong> view (<code>Ctrl+G</code>), <strong>Command Search</strong> (<code>⌘K</code> / <code>Ctrl+K</code>), <strong>Architecture Map</strong> canvas in the sidebar, hover previews on any wikilink, or the theme toggle in the top bar.</p>
@@ -30,36 +30,37 @@ This documentation site is an actual Obsidian vault (<code>vault/</code>) built 
 <p><img src="files/Attachments/pipeline-diagram.svg" alt="pipeline-diagram.svg"></p>
 <h2>Why Obsidianator?</h2>
 <ul>
-<li><strong>Single binary, zero runtime dependencies</strong> — the compiled React frontend is embedded directly inside the Go executable via <code>//go:embed</code>.</li>
-<li><strong>Two workflows, one tool</strong> — preview locally without writing files (<code>[serve](cli-reference-serve-command.html)</code>), or generate a portable static directory (<code>[export](cli-reference-export-command.html)</code>) ready for Vercel, GitHub Pages, Netlify, or S3.</li>
-<li><strong>Faithful Obsidian rendering</strong> — wikilinks, backlinks, aliases, heading &amp; block transclusion, callouts, <code>.canvas</code> boards, Mermaid diagrams, KaTeX math, PDF viewers, and interactive force graphs.</li>
-<li><strong>Publishing-grade output</strong> — per-note pre-rendered HTML pages, canonical/OpenGraph tags, <code>sitemap.xml</code>, <code>robots.txt</code>, RSS <code>feed.xml</code>, <code>--published-only</code> gating, <code>--chunked</code> lazy loading, and client-side AES-256-GCM <code>--password</code> encryption.</li>
+<li><strong>Single binary, zero runtime dependencies</strong> - the compiled React frontend is embedded directly inside the Go executable via <code>//go:embed</code>.</li>
+<li><strong>Two workflows, one tool</strong> - preview locally without writing files (<code>[serve](cli-reference-serve-command.html)</code>), or generate a portable static directory (<code>[export](cli-reference-export-command.html)</code>) ready for Vercel, GitHub Pages, Netlify, or S3.</li>
+<li><strong>Faithful Obsidian rendering</strong> - wikilinks, backlinks, aliases, heading &amp; block transclusion, callouts, <code>.canvas</code> boards, Mermaid diagrams, KaTeX math, PDF viewers, and interactive force graphs.</li>
+<li><strong>Publishing-grade output</strong> - per-note pre-rendered HTML pages, canonical/OpenGraph tags, <code>sitemap.xml</code>, <code>robots.txt</code>, RSS <code>feed.xml</code>, <code>--published-only</code> gating, <code>--chunked</code> lazy loading, and client-side AES-256-GCM <code>--password</code> encryption.</li>
 </ul>
 <h2>Explore the Documentation</h2>
 <h3>Getting Started</h3>
 <ul>
-<li><a href="getting-started-installation.html">Installation</a> — download prebuilt binaries or compile from source</li>
-<li><a href="getting-started-quick-start.html">Quick Start</a> — serve a vault in 60 seconds and produce your first static export</li>
+<li><a href="getting-started-installation.html">Installation</a> - download prebuilt binaries or compile from source</li>
+<li><a href="getting-started-quick-start.html">Quick Start</a> - serve a vault in 60 seconds and produce your first static export</li>
 </ul>
 <h3>CLI Reference</h3>
 <ul>
-<li><a href="cli-reference-serve-command.html">serve Command</a> — in-memory local preview and SSE live reload</li>
-<li><a href="cli-reference-export-command.html">export Command</a> — static site generation, SEO, chunking, and encryption flags</li>
-<li><a href="cli-reference-filtering-and-scoping.html">Filtering and Scoping</a> — <code>--include</code> paths and <code>publish: true</code> frontmatter gating</li>
+<li><a href="cli-reference-serve-command.html">serve Command</a> - in-memory local preview and SSE live reload</li>
+<li><a href="cli-reference-export-command.html">export Command</a> - static site generation, SEO, chunking, and encryption flags</li>
+<li><a href="cli-reference-filtering-and-scoping.html">Filtering and Scoping</a> - <code>--include</code> paths and <code>publish: true</code> frontmatter gating</li>
 </ul>
 <h3>Features</h3>
 <ul>
-<li><a href="features-obsidian-syntax-support.html">Obsidian Syntax Support</a> — wikilinks, transclusion, callouts, math, Mermaid, embeds, and formatting</li>
-<li><a href="features-graph-and-search.html">Graph and Search</a> — force-directed graph, time-lapse mode, and structured search operators</li>
-<li><a href="features-canvas-boards.html">Canvas Boards</a> — rendering JSON Canvas (<code>.canvas</code>) files as interactive pan-and-zoom boards</li>
+<li><a href="features-obsidian-syntax-support.html">Obsidian Syntax Support</a> - wikilinks, transclusion, callouts, math, Mermaid, embeds, and formatting</li>
+<li><a href="features-graph-and-search.html">Graph and Search</a> - force-directed graph, time-lapse mode, and structured search operators</li>
+<li><a href="features-canvas-boards.html">Canvas Boards</a> - rendering JSON Canvas (<code>.canvas</code>) files as interactive pan-and-zoom boards</li>
 </ul>
 <h3>Guides &amp; Architecture</h3>
 <ul>
-<li><a href="guides-publishing-and-seo.html">Publishing and SEO</a> — deploying to Vercel, GitHub Pages, or Netlify with full search indexing</li>
-<li><a href="guides-password-protection.html">Password Protection</a> — client-side encrypted vaults with zero backend infrastructure</li>
-<li><a href="guides-security-model.html">Security Model</a> — CSP, DNS-rebinding protection, <code>/files/</code> allowlisting, and HTML sanitization</li>
-<li><a href="architecture-system-architecture.html">System Architecture</a> — Go parser, exporter, and embedded React SPA internals</li>
+<li><a href="guides-publishing-and-seo.html">Publishing and SEO</a> - deploying to Vercel, GitHub Pages, or Netlify with full search indexing</li>
+<li><a href="guides-password-protection.html">Password Protection</a> - client-side encrypted vaults with zero backend infrastructure</li>
+<li><a href="guides-security-model.html">Security Model</a> - CSP, DNS-rebinding protection, <code>/files/</code> allowlisting, and HTML sanitization</li>
+<li><a href="architecture-system-architecture.html">System Architecture</a> - Go parser, exporter, and embedded React SPA internals</li>
 </ul>
 </article></div>
+    <script defer src="/analytics.js"></script>
   </body>
 </html>

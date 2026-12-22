@@ -1,5 +1,5 @@
 /* ────────────────────────────────────────────────────────────────────────────
-   Obsidianator Landing Page — Swiss-minimalist monochrome design system
+   Obsidianator Landing Page - Swiss-minimalist monochrome design system
    ──────────────────────────────────────────────────────────────────────────── */
 
 :root {
@@ -595,7 +595,7 @@ html.dark .icon-moon {
 }
 
 .workflow-points li::before {
-  content: "—";
+  content: "-";
   color: var(--ink-muted);
   flex-shrink: 0;
 }

@@ -136,7 +136,7 @@ export const PdfViewer = memo(function PdfViewer({
 			>
 				{error ? (
 					<div className="flex h-32 items-center justify-center text-sm text-muted-foreground">
-						Failed to load PDF —{" "}
+						Failed to load PDF -{" "}
 						<a
 							href={src}
 							target="_blank"

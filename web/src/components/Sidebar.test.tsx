@@ -96,7 +96,7 @@ describe("Sidebar files tab", () => {
 		const { vault } = renderSidebar();
 		expect(
 			screen.getByText(
-				`${vault.notes.length} notes · ${vault.tags.length} tags`,
+				`${vault.notes.length} notes - ${vault.tags.length} tags`,
 			),
 		).toBeInTheDocument();
 	});

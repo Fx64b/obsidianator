@@ -5,19 +5,19 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>serve Command — vault</title>
+    <title>serve Command - vault</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-    <script type="module" crossorigin src="./assets/index-CwxUWkwm.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/mermaid-DYCaRjof.js">
+    <script type="module" crossorigin src="./assets/index-Zf1KeCB0.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/mermaid-D0OZ64VF.js">
     <link rel="stylesheet" crossorigin href="./assets/index-DB7iE7BN.css">
-      <meta name="description" content="Complete CLI reference for obsidianator serve — in-memory vault preview with SSE live reload." />
+      <meta name="description" content="Complete CLI reference for obsidianator serve - in-memory vault preview with SSE live reload." />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="serve Command" />
-    <meta property="og:description" content="Complete CLI reference for obsidianator serve — in-memory vault preview with SSE live reload." />
+    <meta property="og:description" content="Complete CLI reference for obsidianator serve - in-memory vault preview with SSE live reload." />
     <meta property="og:site_name" content="vault" />
     <meta property="article:published_time" content="2026-12-12T00:00:00Z" />
-    <meta property="article:modified_time" content="2026-12-21T16:47:23Z" />
+    <meta property="article:modified_time" content="2026-12-21T16:58:12Z" />
   </head>
   <body>
     <div id="root" data-note-id="cli-reference-serve-command" data-routing="path"><article>
@@ -38,13 +38,13 @@
 <tbody>
 <tr>
 <td><code>--host</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>127.0.0.1</code></td>
 <td>Address to bind to (pass <code>0.0.0.0</code> to expose on LAN)</td>
 </tr>
 <tr>
 <td><code>--port</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>3000</code></td>
 <td>Port to listen on</td>
 </tr>
@@ -56,13 +56,13 @@
 </tr>
 <tr>
 <td><code>--include</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>[]</code></td>
 <td>Restrict to specific folders or files (repeatable)</td>
 </tr>
 <tr>
 <td><code>--published-only</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>false</code></td>
 <td>Serve only notes with <code>publish: true</code> frontmatter</td>
 </tr>
@@ -82,14 +82,15 @@ obsidianator serve ./my-vault --published-only --watch --port 8080
 </code></pre>
 <blockquote>
 <p>[!WARNING] Exposing on your local network
-By default, Obsidianator binds strictly to <code>127.0.0.1</code> and enforces <code>Host</code> header validation to prevent DNS rebinding (see <a href="guides-security-model.html">Security Model</a>). Passing <code>--host 0.0.0.0</code> makes the entire vault reachable from any device on the network <strong>without authentication</strong> — only use it on trusted networks.</p>
+By default, Obsidianator binds strictly to <code>127.0.0.1</code> and enforces <code>Host</code> header validation to prevent DNS rebinding (see <a href="guides-security-model.html">Security Model</a>). Passing <code>--host 0.0.0.0</code> makes the entire vault reachable from any device on the network <strong>without authentication</strong> - only use it on trusted networks.</p>
 </blockquote>
 <h2>Related</h2>
 <ul>
-<li><a href="cli-reference-export-command.html">export Command</a> — generate static HTML and JSON artifacts on disk</li>
-<li><a href="cli-reference-filtering-and-scoping.html">Filtering and Scoping</a> — combine <code>--include</code> and <code>--published-only</code></li>
-<li><a href="architecture-system-architecture.html">System Architecture</a> — details on the SSE broker and <code>liveVault</code> state</li>
+<li><a href="cli-reference-export-command.html">export Command</a> - generate static HTML and JSON artifacts on disk</li>
+<li><a href="cli-reference-filtering-and-scoping.html">Filtering and Scoping</a> - combine <code>--include</code> and <code>--published-only</code></li>
+<li><a href="architecture-system-architecture.html">System Architecture</a> - details on the SSE broker and <code>liveVault</code> state</li>
 </ul>
 </article></div>
+    <script defer src="/analytics.js"></script>
   </body>
 </html>

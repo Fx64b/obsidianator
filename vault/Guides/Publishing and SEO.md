@@ -13,13 +13,13 @@ aliases:
 category: Guides
 ---
 
-Obsidianator exports are plain static files with relative asset paths — they work identically at a domain root (`/`) or inside a subpath (such as `/docs/` or a GitHub Pages repository path).
+Obsidianator exports are plain static files with relative asset paths - they work identically at a domain root (`/`) or inside a subpath (such as `/docs/` or a GitHub Pages repository path).
 
 ## Pre-Rendered Note Pages
 
 Even without extra flags, `obsidianator export` writes a flat `<note-id>.html` page for every note (reserving `index-note.html` if a note is named `index`). Each page includes:
 
-- Per-note `<title>` (`<Note Title> — <Vault Name>`)
+- Per-note `<title>` (`<Note Title> - <Vault Name>`)
 - `<meta name="description">` from frontmatter `description` or a 160-character plain-text excerpt
 - OpenGraph tags (`og:type`, `og:title`, `og:description`, `og:site_name`, plus `article:published_time` / `article:modified_time`)
 - Pre-rendered `<article>` HTML with followable internal wikilinks inside `#root` so crawlers index your vault without executing JavaScript
@@ -73,6 +73,6 @@ Connect the repository to Vercel with `outputDirectory: "site"` in `vercel.json`
 
 ## Related
 
-- [[export Command]] — all export flags and `--chunked` mode for large vaults
-- [[Filtering and Scoping]] — keep private notes out of public builds
-- [[Password Protection]] — publish private vaults on public static hosts
+- [[export Command]] - all export flags and `--chunked` mode for large vaults
+- [[Filtering and Scoping]] - keep private notes out of public builds
+- [[Password Protection]] - publish private vaults on public static hosts

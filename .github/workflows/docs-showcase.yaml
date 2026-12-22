@@ -10,6 +10,7 @@ on:
       - 'main.go'
       - 'go.mod'
       - 'go.sum'
+      - 'scripts/inject-vercel-analytics.mjs'
       - '.github/workflows/docs-showcase.yaml'
   workflow_dispatch:
 
@@ -60,6 +61,7 @@ jobs:
           else
             ./obsidianator export vault --output site/docs
           fi
+          node scripts/inject-vercel-analytics.mjs site/docs
 
       - name: Commit updated showcase output
         run: |

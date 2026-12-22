@@ -5,19 +5,19 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>export Command — vault</title>
+    <title>export Command - vault</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-    <script type="module" crossorigin src="./assets/index-CwxUWkwm.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/mermaid-DYCaRjof.js">
+    <script type="module" crossorigin src="./assets/index-Zf1KeCB0.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/mermaid-D0OZ64VF.js">
     <link rel="stylesheet" crossorigin href="./assets/index-DB7iE7BN.css">
-      <meta name="description" content="Complete CLI reference for obsidianator export — static site generation, SEO, RSS feeds, chunked loading, and password encryption." />
+      <meta name="description" content="Complete CLI reference for obsidianator export - static site generation, SEO, RSS feeds, chunked loading, and password encryption." />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="export Command" />
-    <meta property="og:description" content="Complete CLI reference for obsidianator export — static site generation, SEO, RSS feeds, chunked loading, and password encryption." />
+    <meta property="og:description" content="Complete CLI reference for obsidianator export - static site generation, SEO, RSS feeds, chunked loading, and password encryption." />
     <meta property="og:site_name" content="vault" />
     <meta property="article:published_time" content="2026-12-13T00:00:00Z" />
-    <meta property="article:modified_time" content="2026-12-21T16:47:23Z" />
+    <meta property="article:modified_time" content="2026-12-21T16:58:12Z" />
   </head>
   <body>
     <div id="root" data-note-id="cli-reference-export-command" data-routing="path"><article>
@@ -44,7 +44,7 @@
 </tr>
 <tr>
 <td><code>--serve</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>false</code></td>
 <td>Serve the output directory after exporting</td>
 </tr>
@@ -56,49 +56,49 @@
 </tr>
 <tr>
 <td><code>--host</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>127.0.0.1</code></td>
 <td>Bind address (used with <code>--serve</code> or <code>--watch</code>)</td>
 </tr>
 <tr>
 <td><code>--port</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>3000</code></td>
 <td>Port to serve on (used with <code>--serve</code> or <code>--watch</code>)</td>
 </tr>
 <tr>
 <td><code>--include</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>[]</code></td>
 <td>Include only specific files or folders (repeatable)</td>
 </tr>
 <tr>
 <td><code>--published-only</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>false</code></td>
 <td>Export only notes with <code>publish: true</code> frontmatter</td>
 </tr>
 <tr>
 <td><code>--base-url</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>&quot;&quot;</code></td>
 <td>Absolute <code>http://</code> or <code>https://</code> URL for canonical tags, <code>sitemap.xml</code>, and <code>robots.txt</code></td>
 </tr>
 <tr>
 <td><code>--feed</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>false</code></td>
 <td>Generate an RSS 2.0 <code>feed.xml</code> of the 20 most recently created notes (requires <code>--base-url</code>)</td>
 </tr>
 <tr>
 <td><code>--chunked</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>false</code></td>
 <td>Split <code>vault-data.json</code> into a lightweight metadata index + <code>notes/&lt;id&gt;.json</code> + <code>search-index.json</code></td>
 </tr>
 <tr>
 <td><code>--password</code></td>
-<td>—</td>
+<td>-</td>
 <td><code>&quot;&quot;</code></td>
 <td>Encrypt <code>vault-data.json</code> with AES-256-GCM; also reads <code>OBSIDIANATOR_PASSWORD</code></td>
 </tr>
@@ -108,7 +108,7 @@
 <ul>
 <li><code>--feed</code> requires <code>--base-url</code> because RSS entries need absolute item URLs.</li>
 <li><code>--base-url</code> must begin with <code>http://</code> or <code>https://</code> and contain no whitespace.</li>
-<li><code>--password</code> (or <code>OBSIDIANATOR_PASSWORD</code>) <strong>cannot</strong> be combined with <code>--chunked</code>, <code>--base-url</code>, or <code>--feed</code> — pre-rendered SEO pages and chunk indexes would leak plaintext.</li>
+<li><code>--password</code> (or <code>OBSIDIANATOR_PASSWORD</code>) <strong>cannot</strong> be combined with <code>--chunked</code>, <code>--base-url</code>, or <code>--feed</code> - pre-rendered SEO pages and chunk indexes would leak plaintext.</li>
 </ul>
 <h2>Common Examples</h2>
 <pre><code class="language-bash"># Public digital garden with SEO, sitemap, robots.txt, and RSS feed
@@ -130,11 +130,12 @@ In <code>--chunked</code> mode, <code>vault-data.json</code> sets <code>&quot;ch
 </blockquote>
 <h2>Related</h2>
 <ul>
-<li><a href="cli-reference-serve-command.html">serve Command</a> — zero-disk in-memory preview</li>
-<li><a href="cli-reference-filtering-and-scoping.html">Filtering and Scoping</a> — <code>--include</code> and <code>--published-only</code></li>
-<li><a href="guides-publishing-and-seo.html">Publishing and SEO</a> — deploying exports to Vercel, GitHub Pages, or Netlify</li>
-<li><a href="guides-password-protection.html">Password Protection</a> — client-side vault encryption</li>
+<li><a href="cli-reference-serve-command.html">serve Command</a> - zero-disk in-memory preview</li>
+<li><a href="cli-reference-filtering-and-scoping.html">Filtering and Scoping</a> - <code>--include</code> and <code>--published-only</code></li>
+<li><a href="guides-publishing-and-seo.html">Publishing and SEO</a> - deploying exports to Vercel, GitHub Pages, or Netlify</li>
+<li><a href="guides-password-protection.html">Password Protection</a> - client-side vault encryption</li>
 </ul>
 </article></div>
+    <script defer src="/analytics.js"></script>
   </body>
 </html>

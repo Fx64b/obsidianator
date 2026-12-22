@@ -1,6 +1,6 @@
 ---
 title: serve Command
-description: Complete CLI reference for obsidianator serve — in-memory vault preview with SSE live reload.
+description: Complete CLI reference for obsidianator serve - in-memory vault preview with SSE live reload.
 date: 2026-12-12
 tags:
   - cli
@@ -22,11 +22,11 @@ obsidianator serve <vault-path> [flags]
 
 | Flag | Short | Default | Description |
 | --- | --- | --- | --- |
-| `--host` | — | `127.0.0.1` | Address to bind to (pass `0.0.0.0` to expose on LAN) |
-| `--port` | — | `3000` | Port to listen on |
+| `--host` | - | `127.0.0.1` | Address to bind to (pass `0.0.0.0` to expose on LAN) |
+| `--port` | - | `3000` | Port to listen on |
 | `--watch` | `-w` | `false` | Watch vault files and live-reload connected browsers via SSE |
-| `--include` | — | `[]` | Restrict to specific folders or files (repeatable) |
-| `--published-only` | — | `false` | Serve only notes with `publish: true` frontmatter |
+| `--include` | - | `[]` | Restrict to specific folders or files (repeatable) |
+| `--published-only` | - | `false` | Serve only notes with `publish: true` frontmatter |
 
 ## How In-Memory Serving Works
 
@@ -45,10 +45,10 @@ obsidianator serve ./my-vault --published-only --watch --port 8080
 ```
 
 > [!WARNING] Exposing on your local network
-> By default, Obsidianator binds strictly to `127.0.0.1` and enforces `Host` header validation to prevent DNS rebinding (see [[Security Model]]). Passing `--host 0.0.0.0` makes the entire vault reachable from any device on the network **without authentication** — only use it on trusted networks.
+> By default, Obsidianator binds strictly to `127.0.0.1` and enforces `Host` header validation to prevent DNS rebinding (see [[Security Model]]). Passing `--host 0.0.0.0` makes the entire vault reachable from any device on the network **without authentication** - only use it on trusted networks.
 
 ## Related
 
-- [[export Command]] — generate static HTML and JSON artifacts on disk
-- [[Filtering and Scoping]] — combine `--include` and `--published-only`
-- [[System Architecture]] — details on the SSE broker and `liveVault` state
+- [[export Command]] - generate static HTML and JSON artifacts on disk
+- [[Filtering and Scoping]] - combine `--include` and `--published-only`
+- [[System Architecture]] - details on the SSE broker and `liveVault` state

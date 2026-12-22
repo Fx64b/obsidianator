@@ -29,9 +29,9 @@ Obsidianator natively parses `.canvas` files following the open [JSON Canvas](ht
 
 ## Privacy & Filtering on Canvases
 
-When you export or serve with `--include` or `--published-only` (see [[Filtering and Scoping]]), Obsidianator strips any canvas file node whose target note was excluded — along with every edge connected to it — so private note paths and titles never leak through a canvas board.
+When you export or serve with `--include` or `--published-only` (see [[Filtering and Scoping]]), Obsidianator strips any canvas file node whose target note was excluded - along with every edge connected to it - so private note paths and titles never leak through a canvas board.
 
 ## Security Hardening
 
-- Only Obsidian preset digits (`"1"`–`"6"`) and valid hex colors (`#RGB`, `#RRGGBB`, `#RRGGBBAA`) are accepted for node/edge styling.
+- Only Obsidian preset digits (`"1"`-`"6"`) and valid hex colors (`#RGB`, `#RRGGBB`, `#RRGGBBAA`) are accepted for node/edge styling.
 - Link cards validate URLs via `http:` / `https:` allowlisting, rendering non-HTTP URLs as inert text rather than clickable anchors (see [[Security Model]]).

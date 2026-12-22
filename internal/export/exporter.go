@@ -313,7 +313,7 @@ func listenInfo(host string, port int) (addr, display string) {
 	addr = net.JoinHostPort(host, strconv.Itoa(port))
 	switch host {
 	case "0.0.0.0", "::":
-		display = fmt.Sprintf("http://localhost:%d — listening on ALL interfaces; the vault is reachable from the network", port)
+		display = fmt.Sprintf("http://localhost:%d - listening on ALL interfaces; the vault is reachable from the network", port)
 	case "127.0.0.1", "localhost", "::1":
 		display = fmt.Sprintf("http://localhost:%d", port)
 	default:
@@ -345,7 +345,7 @@ func ServeInMemory(
 	if err != nil {
 		return fmt.Errorf("parsing vault: %w", err)
 	}
-	fmt.Printf("Found %d notes · %d folders · %d tags · %d edges · %d attachments (parsed in %s)\n",
+	fmt.Printf("Found %d notes - %d folders - %d tags - %d edges - %d attachments (parsed in %s)\n",
 		len(data.Notes), len(data.Folders), len(data.Tags), len(data.Edges), len(data.Attachments),
 		time.Since(t0).Round(time.Millisecond))
 
