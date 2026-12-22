@@ -61,19 +61,123 @@
 
 	// ── Live showcase tab switcher ────────────────────────────────────────────
 	const showcaseTabs = document.querySelectorAll(".showcase-tab");
+	const showcaseStage = document.getElementById("showcase-stage");
 	const showcaseIframe = document.getElementById("showcase-iframe");
 	const showcaseUrl = document.getElementById("showcase-url");
 	const showcasePopout = document.getElementById("showcase-popout");
 
+	let loadToken = 0;
+	let activeObserver = null;
+	let safetyTimer = null;
+
+	function clearPendingReveal() {
+		if (activeObserver) {
+			activeObserver.disconnect();
+			activeObserver = null;
+		}
+		if (safetyTimer) {
+			clearTimeout(safetyTimer);
+			safetyTimer = null;
+		}
+	}
+
+	function revealShowcase(token) {
+		if (token !== loadToken) return;
+		clearPendingReveal();
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				if (token !== loadToken) return;
+				if (showcaseStage) showcaseStage.classList.remove("is-loading");
+			});
+		});
+	}
+
+	function isShowcaseDocumentRendered(doc) {
+		if (!doc || doc.readyState !== "complete") return false;
+		const links = doc.querySelectorAll('link[rel="stylesheet"]');
+		for (const link of links) {
+			if (!link.sheet) return false;
+		}
+		// Wait until React has replaced the pre-rendered SEO <article> with the
+		// styled app shell (<header>) and rendered the note/graph/canvas content.
+		return Boolean(
+			doc.querySelector("#root header") &&
+				doc.querySelector(
+					"#root main .markdown-body, #root main canvas, #root main [data-canvas-node]",
+				),
+		);
+	}
+
+	function waitForShowcaseReady(token) {
+		if (token !== loadToken || !showcaseIframe) return;
+		clearPendingReveal();
+
+		// Safety fallback so the preview can never stay hidden if an error occurs.
+		safetyTimer = setTimeout(() => revealShowcase(token), 2500);
+
+		let doc = null;
+		try {
+			doc = showcaseIframe.contentDocument;
+		} catch {
+			revealShowcase(token);
+			return;
+		}
+
+		if (isShowcaseDocumentRendered(doc)) {
+			revealShowcase(token);
+			return;
+		}
+
+		if (!doc) return;
+
+		const target = doc.getElementById("root") || doc.body || doc.documentElement;
+		if (!target) return;
+
+		activeObserver = new MutationObserver(() => {
+			if (isShowcaseDocumentRendered(doc)) {
+				revealShowcase(token);
+			}
+		});
+		activeObserver.observe(target, { childList: true, subtree: true });
+	}
+
+	if (showcaseIframe) {
+		showcaseIframe.addEventListener("load", () => {
+			waitForShowcaseReady(loadToken);
+		});
+
+		// Handle the case where the initial iframe already finished loading before
+		// main.js executed.
+		try {
+			if (isShowcaseDocumentRendered(showcaseIframe.contentDocument)) {
+				revealShowcase(loadToken);
+			} else if (showcaseIframe.contentDocument?.readyState === "complete") {
+				waitForShowcaseReady(loadToken);
+			}
+		} catch {
+			revealShowcase(loadToken);
+		}
+	}
+
 	for (const tab of showcaseTabs) {
 		tab.addEventListener("click", () => {
+			if (tab.getAttribute("aria-selected") === "true") return;
 			for (const t of showcaseTabs) t.setAttribute("aria-selected", "false");
 			tab.setAttribute("aria-selected", "true");
 			const src = tab.dataset.src || "./docs/welcome.html";
 			const label = tab.dataset.url || "obsidianator / docs";
-			if (showcaseIframe) showcaseIframe.setAttribute("src", src);
 			if (showcaseUrl) showcaseUrl.textContent = label;
 			if (showcasePopout) showcasePopout.setAttribute("href", src);
+			if (showcaseIframe) {
+				loadToken += 1;
+				const token = loadToken;
+				clearPendingReveal();
+				if (showcaseStage) showcaseStage.classList.add("is-loading");
+				requestAnimationFrame(() => {
+					if (token !== loadToken) return;
+					showcaseIframe.setAttribute("src", src);
+				});
+			}
 		});
 	}
 
